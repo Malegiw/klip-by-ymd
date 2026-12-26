@@ -161,7 +161,7 @@ export function autoPlan(U, T, video) {
     P.push({ u: U[u].i, kunci, lay: g ? 'gambar' : video ? L[n % L.length] : 'kata', bg, fx, nilai: Math.max(1, Math.min(5, Math.round(2.4 + v))), gambar: g ? label(g.nama) : '', art: g ? 'p:' + g.nama : null });
   });
   if (video && P.length) { if (P[0].lay !== 'gambar') P[0].lay = 'orang'; if (P.at(-1).lay !== 'gambar') P.at(-1).lay = 'orang'; }
-  const pop = [...F].filter(([w]) => w.length > 3 && pick.some(({ u }) => N[u].some(x => dasar(x) === w))).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0]; const muka = pop ? U.flatMap(u => u.w.map(x => clean(x.w))).filter(w => w && !SEPI.has(w) && dasar(w) === pop[0]).sort((a, b) => a.length - b.length)[0] || pop[0] : ''; P.judul = muka ? muka[0].toUpperCase() + muka.slice(1) : '';
+  const pop = [...F].filter(([w]) => w.length > 3 && pick.some(({ u }) => N[u].some(x => dasar(x) === w))).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0]; const muka = pop ? U.flatMap(u => u.w.map(x => clean(x.w))).filter(w => w && !SEPI.has(w) && dasar(w) === pop[0]).sort((a, b) => a.length - b.length)[0] || pop[0] : ''; const polos = muka.replace(/^(.{4,})(nya|lah|kah|pun)$/, '$1'); P.judul = polos ? polos[0].toUpperCase() + polos.slice(1) : '';
   return P;
 }
 
