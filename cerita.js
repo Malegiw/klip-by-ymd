@@ -29,7 +29,7 @@ const DUNIA = '(bumi|planet\\w*|dunia\\w*|semesta\\w*|earths?|worlds?|universes?
 const KEJADIAN = [
   [R('\\bDUNIA\\b.*\\b(tabrakan|bertabrakan|menabrak|menyatu|collid\\w*|collision)\\b|\\b(tabrakan|bertabrakan|menabrak|collision)\\b.*\\bDUNIA\\b'), 3, [], [8626942, 24212559, 200745936], 'planet collision artist concept', 'collision planet impact'],
   [/\b(lubang hitam|black holes?)\b/, 3, [[150515489, 2], [150557361, 3]], [], 'black hole visualization', 'hole'],
-  [R('\\bDUNIA\\b.*\\b(hancur|musnah|lenyap|hilang|runtuh|kiamat|meledak|kehancuran|destroyed|destruction)\\b|\\b(menghancurkan|meruntuhkan|memusnahkan|kehancuran|destroy\\w*)\\b.*\\bDUNIA\\b|\\bsemuanya musnah\\b'), 2.4, [[192540524, 6.5], [12068721, 3]], [24212559, 200745936], 'supernova explosion artist', 'supernova explosion'],
+  [R('\\bDUNIA\\b.*\\b(hancur|musnah|lenyap|hilang|runtuh|kiamat|meledak|kehancuran|destroyed|destruction)\\b|\\b(menghancurkan|meruntuhkan|memusnahkan|kehancuran|destroy\\w*)\\b.*\\bDUNIA\\b|\\bsemuanya musnah\\b'), 2.4, [[192540524, 5.5], [12068721, 3]], [24212559, 200745936], 'supernova explosion artist', 'supernova explosion'],
   [/\b(jatuh dari langit|jatuh dari angkasa|meteor\w*|falls? from the sky)\b/, 2.6, [], [181846924, 136317414], 'meteor fireball', 'fireball meteor'],
   [/\b(kapal|pesawat|ship|spaceship|spacecraft|pod)\b/, 2.2, [], [6462840, 113467386, 174023113], 'spacecraft in orbit', 'spacecraft soyuz orbit capsule', 'angkasa'],
   [/\b(roket|rockets?|meluncur|peluncuran|lepas landas|liftoff)\b/, 2, [[187907501, 30]], [], 'rocket launch', 'launch rocket liftoff'],
@@ -47,7 +47,7 @@ const KEJADIAN = [
   [/\b(ujung waktu|waktu habis|waktu hampir habis|waktunya hampir habis|kehabisan waktu|jam pasir|hourglass|running out of time)\b/, 1.6, [], [166951823], 'hourglass', 'hourglass'],
   [/\b(kebakaran|terbakar|membakar|dilalap api|kobaran|wildfire|on fire)\b/, 1.8, [], [2909159], 'house fire night', 'fire burning'],
   [/\b(semesta\w*|multisemesta|galaksi|angkasa|bintang-bintang|universes?|multiverse|galax\w+)\b/, 1.4, [[27094159, 6]], [96694813, 18910113, 144766351], 'spiral galaxy', 'galaxy'],
-  [/\b(bumi|dunia\w*|planet|earth|worlds?)\b/, 1.2, [[109749291, 8], [118255058, 2], [187785488, 12]], [], 'Earth from space', 'earth', 'angkasa'],
+  [/\b(bumi|dunia\w*|planet|earth|worlds?)\b/, 1.2, [[118255058, 220], [109749291, 53], [187785488, 12]], [], 'Earth from space', 'earth', 'angkasa'],
   [/\b(kota|city|cities)\b/, 1, [], [118485363, 22419405], 'city night skyline', 'city skyline night']
 ];
 const rata = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9.\- ]+/g, ' ').replace(/[.]+(?= |$)/g, ' ').replace(/\s+/g, ' ').trim();

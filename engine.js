@@ -95,7 +95,7 @@ export function layoutText(sc, th, o) {
     if (ks < 118 && kt.includes(' ')) { // kata kunci panjang: pecah jadi dua baris
       const ws = kt.split(' '), h = Math.ceil(ws.length / 2), a = ws.slice(0, h).join(' '), b = ws.slice(h).join(' '); ks = Math.min(KS, WI / Math.max(adv(a, th.big, 100, th.track).w / 100, adv(b, th.big, 100, th.track).w / 100));
       for (const t of [a, b]) { y += ks * cap + S * .10; items.push({ i: k0, key: 1, t, x: 0, y, s: ks }); } y += ks * .16;
-    } else { y += ks * cap + S * .10; items.push({ i: k0, key: 1, t: kt, x: 0, y, s: ks }); y += ks * (/[gjpqy,]/.test(kt) && !th.upper ? .24 : .08); }
+    } else { y += ks * cap + S * .10; items.push({ i: k0, key: 1, t: kt, x: 0, y, s: ks }); y += ks * ((th.big[2] === 'italic' ? /[fgjpqy,]/ : /[gjpqy,]/).test(kt) && !th.upper ? .24 : .08); }
     if (sc.fx === 'tumpuk') y += ks * .62;
     lines(k1 + 1, n - 1); return { items, h: y, ks };
   };
@@ -248,7 +248,7 @@ export function drawScene(x, P, idx, t, src, arts, o = {}) {
   }
   if (l === 'penuh') { const z = 1 + .06 * pr(t, 0, dur), c0 = cropFor(src, src.box, W, H, 1.7), cw = c0.w / z, ch = c0.h / z; x.drawImage(footage('ft', src.img, { x: c0.x + (c0.w - cw) / 2, y: c0.y + (c0.h - ch) / 2, w: cw, h: ch }, 810, 1440, thF, .9), 0, 0, W, H); fade(x, '#000000', 820, H, .92); }
   if (l === 'gambar') {
-    const top = Math.max(L.bot + 20, 560), cy = (top + 1800) / 2, mh = 1800 - top, r = art.w / art.h, s = Math.min(930 / art.w, mh / art.h), tg = Math.min(tk, .55) + (K === 'lipat' || K === 'remas' ? .38 : 0) /* gambar masuk di awal adegan, tidak menunggu kata kunci; lipatan dan remasan menunggu halamannya terbuka */, q = ez(pr(t, tg - .55, tg + .05), 3), fl = Math.sin(t * 1.4) * 6, z = 1 + .02 * t, w = art.w * s * z, h = art.h * s * z;
+    const top = Math.max(L.bot + 30, 560), cy = (top + 1800) / 2, mh = 1800 - top, r = art.w / art.h, s = Math.min(930 / art.w, (mh - 14) / (art.h * (1 + .02 * Math.min(5, dur + .4)))) /* sudah menghitung gerak membesarnya, supaya foto tegak tidak menyentuh tulisan */, tg = Math.min(tk, .55) + (K === 'lipat' || K === 'remas' ? .38 : 0) /* gambar masuk di awal adegan, tidak menunggu kata kunci; lipatan dan remasan menunggu halamannya terbuka */, q = ez(pr(t, tg - .55, tg + .05), 3), fl = Math.sin(t * 1.4) * 6, z = 1 + .02 * t, w = art.w * s * z, h = art.h * s * z;
     if ((tid === 'kertas') && bgk === 'terang') disc(x, 540, cy + 10, Math.min(430, mh * .46) * (.9 + .1 * ent), pal.accent);
     hit.vis = { cx: 540, cy, w: art.w * s, h: art.h * s }; if (klip) paper(x, 540, cy + 24 + 120 * (1 - ent), 800, Math.min(mh * .82, 940), idx % 7 + 1 + (K ? Math.floor(st / 3) % 3 * 20 : 0), bgk === 'aksen' ? '#ffb673' : pal.accent, th.rim, (idx % 2 ? 1 : -1) * .022);
     if (K === 'sobek' && !klip) paper(x, 540 + gt(1, 4), cy + 24 + 120 * (1 - ent), 820, Math.min(mh * .86, 960), idx % 7 + 1 + Math.floor(st / 3) % 3 * 20, bgk === 'aksen' ? '#fffaf0' : pal.accent, '#fffaf0', (idx % 2 ? 1 : -1) * .02);
