@@ -19,6 +19,7 @@ Pemilik repo: Yan, akun GitHub `Malegiw`.
 - Gambar baru ditulis di `gambar.js` dengan pena yang sama, tanpa logo dan tanpa tokoh.
 - Repo ini publik. Video, foto dan suara orang lain tidak boleh masuk, termasuk video referensi untuk uji. Kunci API tidak boleh masuk.
 - Musik: `P.mus` menunjuk AudioBuffer di `songs` (media.js) dan file `P.id:P.mus` di IndexedDB. Rencana musik ElevenLabs dibuat `alurMusik` (ai.js) dari rasa tiap adegan, tiap bagian 3 sampai 120 detik, model `music_v2_5`.
+- Animasi kertas: `P.kertas` (`KERTAS` di engine.js). Waktu adegan dibulatkan ke 12 gambar per detik, jadi semua gerak baru harus dihitung dari `t`, bukan dari penghitung bingkai.
 - Foto: `foto.js` mencari dan menyaring, `isiFoto` (app.js) mengisi otomatis menurut mode Bawaan, Campur, atau Foto. Judul atau tanda foto wajib memuat kata yang dicari. Pembuat foto CC BY selalu ikut di kredit. Jangan menggambar tokoh berhak cipta di `gambar.js`.
 - Gambar tidak ikut disalin ke riwayat urungkan (`slim`), jadi isi `P.arts` hanya boleh bertambah.
 - Kunci API pemakai hanya disimpan di browser dan hanya dikirim ke api.anthropic.com atau api.elevenlabs.io. Daftar alamat yang diizinkan ada di `scripts/site.mjs`.
