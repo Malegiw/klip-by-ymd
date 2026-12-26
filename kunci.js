@@ -1,5 +1,5 @@
 /* Klip by YMD: mode di luar Claude (GitHub Pages atau lokal).
-   Kunci API disimpan di browser pemakai dan hanya dikirim ke api.anthropic.com atau api.elevenlabs.io. */
+   Kunci API disimpan di browser pemakai dan masing-masing hanya dikirim ke layanannya: api.anthropic.com, api.elevenlabs.io, atau api.pexels.com. */
 export const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const nm = k => 'klip.kunci.' + k;
 export const Kunci = {

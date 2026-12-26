@@ -29,6 +29,15 @@ Semuanya SIL Open Font License 1.1, subset Latin dari Fontsource, tidak diubah: 
 - `gambar.js` dan `ikon/`: dibuat untuk app ini, bukan dari pihak lain.
 - `bulan.json` dan `bulan.mp3`: potongan pidato Presiden John F. Kennedy di Rice University, 12 September 1962. Pidato resmi pemerintah Amerika Serikat, domain publik. Gambar dan musiknya buatan sendiri.
 
+## Efek nyata (`vfx/`)
+
+- `ledakan.webp`, `api.webp`, `asap.webp`: disusun dari Explosion02HD, Flame02 dan WispySmoke01, rangkaian bingkai simulasi Houdini oleh Unity Labs Paris, dirilis CC0 (https://unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks). Ukurannya diperkecil.
+
+## Foto dan video yang dicari app
+
+- Pexels (https://www.pexels.com): dicari dengan kunci gratis milik pemakai, menurut Pexels License. Nama pembuatnya ikut di kredit.
+- Wikimedia Commons dan Openverse: hanya CC0, domain publik, dan CC BY. Tidak ada berkasnya yang disimpan di repo ini.
+
 ## Teks lisensi ONNX Runtime
 
 ```

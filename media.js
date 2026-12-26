@@ -1,5 +1,5 @@
 /* Klip by YMD: baca file, suara, sumber gambar pratinjau, dan ekspor MP4. */
-import { W, H, FPS, Renderer, timeline, locate, sceneLay, mk } from './engine.js';
+import { W, H, FPS, Renderer, timeline, locate, sceneLay, mk } from './engine.js'; import { siapkanEfek } from './efek.js';
 let MB; export const mb = async () => MB ||= await import('./lib/mediabunny.min.mjs');
 const SR = 48000;
 
@@ -111,7 +111,7 @@ const mixBox = (a, b, k) => !a ? b : !b ? a : { x0: Math.min(a.x0 + (b.x0 - a.x0
 /* ---------- pratinjau: dua elemen video bergantian supaya potongan mulus ---------- */
 export class Preview {
   constructor(canvas) { this.r = new Renderer(canvas, canvas.width / W || .5); this.t = 0; this.playing = false; this.boxes = new Map(); this.arts = new Map(); this.onTime = () => {}; }
-  set(P, media) { this.P = P; this.TL = timeline(P); if (media !== this.media) { this.media = media; this.vids?.forEach(v => v.remove()); this.vids = null; this.boxes.clear(); if (media?.vt) { this.vids = [0, 1].map(() => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = media.url; v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none'; document.body.append(v); v.load(); v.play().then(() => v.pause()).catch(() => {}); v.k = -1; return v; }); } } this.t = Math.min(this.t, Math.max(0, this.TL.total - .001)); }
+  set(P, media) { this.P = P; this.TL = timeline(P); siapkanEfek(P).then(b => { if (b) { this.playing || this.paint(); this.onEfek?.(); } }); if (media !== this.media) { this.media = media; this.vids?.forEach(v => v.remove()); this.vids = null; this.boxes.clear(); if (media?.vt) { this.vids = [0, 1].map(() => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = media.url; v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none'; document.body.append(v); v.load(); v.play().then(() => v.pause()).catch(() => {}); v.k = -1; return v; }); } } this.t = Math.min(this.t, Math.max(0, this.TL.total - .001)); }
   need(i) { const P = this.P, s = P.scenes[i]; return this.media?.vt && s && ['orang', 'foto', 'penuh'].includes(sceneLay(s, true, !!(s.art && this.arts.get(s.art)))) || (this.media?.vt && s && sceneLay(s, true, !!(s.art && this.arts.get(s.art))) !== 'gambar' && s.lay !== 'kata'); }
   vid(i) { if (!this.vids) return null; let v = this.vids.find(v => v.k === i); if (!v) { v = this.vids.find(v => v.k !== this.cur) || this.vids[0]; v.k = i; v.pause(); try { v.currentTime = this.P.scenes[i].a + .001; } catch {} } return v; }
   async src(i, t, still) {
@@ -143,7 +143,7 @@ export class Preview {
 export async function exportMp4(P, media, arts, { height = 1920, on, sig } = {}) {
   const B = await mb(); const k = height / H, TL = timeline(P), n = Math.max(1, Math.round(TL.total * FPS)), cv = mk(W * k, H * k), R = new Renderer(cv, k), px = cv.width * cv.height;
   if (!await B.canEncodeVideo('avc', { width: cv.width, height: cv.height })) throw Object.assign(new Error('Browser ini belum bisa menulis video H.264. Coba Safari terbaru di iPhone atau iPad, atau Chrome di komputer.'), { code: 'enc' });
-  on(0, 'Mencampur suara'); const mix = await mixAudio(P, media, sig);
+  on(0, 'Mencampur suara'); await siapkanEfek(P); const mix = await mixAudio(P, media, sig);
   if (!await B.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: SR })) { const A = await import('./lib/mediabunny-aac-encoder.min.mjs'); A.registerAacEncoder(); }
   const out = new B.Output({ format: new B.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new B.BufferTarget() });
   const vs = new B.CanvasSource(cv, { codec: 'avc', bitrate: Math.round(px * (TL.total > 150 ? 2.5 : 4.4)), keyFrameInterval: 2 }), as = new B.AudioBufferSource({ codec: 'aac', bitrate: 160000 });

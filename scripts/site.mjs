@@ -1,12 +1,12 @@
 // Menyiapkan isi situs untuk GitHub Pages di _site/: mengunci alamat yang boleh dihubungi halaman,
 // lalu menambah manifest, ikon, dan service worker supaya app bisa dipasang di HP dan dibuka tanpa internet.
-// Kunci API pemakai tersimpan di browser, jadi halaman hanya boleh mengirim data ke Claude dan ElevenLabs.
+// Kunci API pemakai tersimpan di browser, jadi halaman hanya boleh menghubungi alamat di CSP ini: Claude, ElevenLabs, Pexels, Openverse, dan Wikimedia Commons.
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 const ROOT = new URL('../', import.meta.url), OUT = new URL('_site/', ROOT);
-const JS = ['app.js', 'ai.js', 'cerita.js', 'contoh.js', 'cuplik.js', 'efek.js', 'engine.js', 'gambar.js', 'konsol.js', 'kunci.js', 'foto.js', 'media.js', 'ml-worker.js', 'pasang.js', 'store.js'];
-const FILES = ['index.html', ...JS, 'contoh', 'font', 'ikon', 'lib', 'licenses', 'model', 'THIRD_PARTY.md'];
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.openverse.org https://upload.wikimedia.org https://thumb.wikimedia.org; media-src 'self' data: blob: https://upload.wikimedia.org; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' data: blob: https://api.anthropic.com https://api.elevenlabs.io https://api.openverse.org https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; base-uri 'none'; form-action 'none'";
+const JS = ['app.js', 'ai.js', 'cerita.js', 'contoh.js', 'cuplik.js', 'efek.js', 'engine.js', 'gambar.js', 'konsol.js', 'kunci.js', 'foto.js', 'media.js', 'ml-worker.js', 'pasang.js', 'pexels.js', 'store.js'];
+const FILES = ['index.html', ...JS, 'contoh', 'font', 'ikon', 'lib', 'licenses', 'model', 'vfx', 'THIRD_PARTY.md'];
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.pexels.com https://api.openverse.org https://upload.wikimedia.org https://thumb.wikimedia.org; media-src 'self' https://videos.pexels.com data: blob: https://upload.wikimedia.org; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://api.pexels.com https://images.pexels.com https://videos.pexels.com data: blob: https://api.anthropic.com https://api.elevenlabs.io https://api.openverse.org https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; base-uri 'none'; form-action 'none'";
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT);
 for (const f of FILES) cpSync(new URL(f, ROOT), new URL(f, OUT), { recursive: true });
 
@@ -26,7 +26,7 @@ writeFileSync(new URL('manifest.webmanifest', OUT), JSON.stringify({ name: 'Klip
 // Kode, huruf dan contoh disimpan sekaligus per versi, jadi versi lama dan baru tidak pernah tercampur.
 // Pustaka dan model (besar) disimpan saat pertama dipakai dan hanya diunduh ulang bila isinya berubah.
 const list = d => readdirSync(new URL(d + '/', OUT)).map(f => `${d}/${f}`), hash = L => { const h = createHash('sha256'); for (const f of L) h.update(f).update(readFileSync(new URL(f, OUT))); return h.digest('hex').slice(0, 10); };
-const INTI = ['index.html', 'manifest.webmanifest', ...JS, ...list('font'), ...list('contoh'), 'ikon/ikon-192.png'], BERAT = [...list('lib'), ...list('model')];
+const INTI = ['index.html', 'manifest.webmanifest', ...JS, ...list('font'), ...list('contoh'), 'ikon/ikon-192.png'], BERAT = [...list('lib'), ...list('model'), ...list('vfx')];
 writeFileSync(new URL('sw.js', OUT), `const INTI = 'klip-inti-${hash(INTI)}', BERAT = 'klip-berat-${hash(BERAT)}';
 const L = ${JSON.stringify(['./', ...INTI.slice(1)])};
 self.addEventListener('install', e => e.waitUntil(caches.open(INTI).then(c => c.addAll(L.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
@@ -34,7 +34,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(K => Promi
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(self.registration.scope)) return;
   const path = u.pathname.slice(new URL(self.registration.scope).pathname.length);
-  if (/^(lib|model)\\//.test(path)) return e.respondWith(caches.open(BERAT).then(async c => { const k = u.origin + u.pathname, h = await c.match(k); if (h) return h; const r = await fetch(e.request); if (r.status === 200) c.put(k, r.clone()).catch(() => {}); return r; }));
+  if (/^(lib|model|vfx)\\//.test(path)) return e.respondWith(caches.open(BERAT).then(async c => { const k = u.origin + u.pathname, h = await c.match(k); if (h) return h; const r = await fetch(e.request); if (r.status === 200) c.put(k, r.clone()).catch(() => {}); return r; }));
   e.respondWith(caches.open(INTI).then(async c => await c.match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true }) || fetch(e.request)));
 });
 `);

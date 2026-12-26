@@ -5,7 +5,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const ROOT = new URL('../', import.meta.url), at = f => new URL(f, ROOT), read = f => readFileSync(at(f), 'utf8'), gagal = m => { throw new Error(m); };
 
-const JS = ['app.js', 'ai.js', 'cerita.js', 'contoh.js', 'cuplik.js', 'efek.js', 'engine.js', 'gambar.js', 'konsol.js', 'kunci.js', 'foto.js', 'media.js', 'ml-worker.js', 'pasang.js', 'store.js'];
+const JS = ['app.js', 'ai.js', 'cerita.js', 'contoh.js', 'cuplik.js', 'efek.js', 'engine.js', 'gambar.js', 'konsol.js', 'kunci.js', 'foto.js', 'media.js', 'ml-worker.js', 'pasang.js', 'pexels.js', 'store.js'];
 for (const f of JS) execFileSync(process.execPath, ['--input-type=module', '--check'], { input: read(f), stdio: ['pipe', 'ignore', 'inherit'] });
 
 for (const f of JS) for (const [, p] of read(f).matchAll(/(?:from|import\()\s*'(\.\/[^']+)'/g)) if (!existsSync(at(p))) gagal(`${f} merujuk file yang tidak ada: ${p}`);
@@ -15,6 +15,9 @@ for (const [, p] of html.matchAll(/url\(['"]?((?:font|contoh)\/[^'")]+)/g)) if (
 
 // ukuran model harus sama dengan yang ditulis di ml-worker.js, karena dipakai untuk angka kemajuan unduhan
 for (const [, p, n] of read('ml-worker.js').matchAll(/'(model\/[^']+)':\s*(\d+)/g)) if (statSync(at(p)).size !== +n) gagal(`ukuran ${p} tidak cocok dengan ml-worker.js`);
+
+// lembar bingkai efek nyata yang dirujuk efek.js harus ada
+for (const [, n] of read('efek.js').match(/const LEMBAR = \{([^}]*)\}/)[1].matchAll(/(\w+): \[/g)) if (!existsSync(at(`vfx/${n}.webp`))) gagal(`efek.js merujuk vfx/${n}.webp yang tidak ada`);
 
 // waktu per huruf dari ElevenLabs harus menjadi waktu per kata yang tepat
 globalThis.window = {};
