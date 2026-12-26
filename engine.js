@@ -235,7 +235,7 @@ function motif(x, tid, bgk, pal, l, t, idx, dur) {
     if (k === 0) { x.beginPath(); x.arc(W, H, 900 * q, Math.PI, Math.PI * 1.5); x.lineTo(W, H); x.fill(); } else if (k === 1) x.fillRect(0, H - 700 * q, W, 700); else if (k === 2) { x.beginPath(); x.moveTo(0, H); x.lineTo(0, H - 1100 * q); x.lineTo(W, H - 420 * q); x.lineTo(W, H); x.fill(); } else for (let i = 0; i < 5; i++) x.fillRect(i * 216 + 30, H - (300 + i * 170) * q, 150, 1500); x.restore(); }
   if (tid === 'panggung' && bgk === 'gelap') { x.fillStyle = pal.accent; x.globalAlpha = .9; x.fillRect(0, 1888, W * pr(t, 0, dur), 32); x.globalAlpha = 1; }
 }
-/* baris bawah: sumber dan copyright. Digambar paling akhir supaya tetap diam saat adegan berganti */
+/* baris bawah: sumber dan copyright */
 export const MARK = `© ${new Date().getFullYear()} by YMD`;
 function footer(x, P, i, src) {
   const t = [P.credit?.slice(0, 60), (P.mark ?? MARK).slice(0, 40)].filter(Boolean).join('   '), sc = P.scenes[i]; if (!t || !sc) return; const foto = sc.lay === 'penuh' && src?.img;
@@ -269,8 +269,8 @@ export class Renderer {
     this.last = i; this.t = t; this.fi++;
     x.setTransform(k, 0, 0, k, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
     drawScene(x, P, i, lt, src, arts, { hit: this.hit = {} });
+    footer(x, P, i, src); // sebelum transisi, supaya ikut lembarnya dan tidak tampak dobel
     if (!still && this.sv === i && lt < TR) this.trans(P, i, lt / TR);
-    footer(x, P, i, src);
     const g = THEMES[P.theme].grain; if (g) { x.save(); x.globalCompositeOperation = 'overlay'; x.globalAlpha = g; x.imageSmoothingEnabled = true; x.drawImage(noises()[this.fi % 4], 0, 0, W, H); x.restore(); }
   }
   trans(P, i, p) {
