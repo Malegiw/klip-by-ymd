@@ -12,7 +12,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Bisa dipasang**: di iPhone dan iPad lewat Safari, Bagikan, Tambah ke Layar Utama. Setelah dibuka sekali, app jalan tanpa internet.
 - **Tema**: beberapa gaya kertas, tipografi dan kliping, bisa diganti kapan saja.
 - **Model Claude**: Opus, Sonnet, Haiku atau Fable, dipakai untuk memilih momen dan menggambar.
-- **Foto internet**: nama yang disebut di naskah dicarikan fotonya otomatis, atau dicari manual per adegan. Sumbernya Wikimedia Commons, dengan Openverse sebagai cadangan pencarian manual, hanya CC0, domain publik, dan CC BY. Daftar kredit fotonya siap disalin saat ekspor.
+- **Foto internet**: nama yang disebut di naskah dicarikan fotonya otomatis, atau dicari manual per adegan. Sumbernya Wikimedia Commons, dengan Openverse sebagai cadangan pencarian manual, hanya CC0, domain publik, dan CC BY. Nama pembuat dan lisensinya tampil di foto, dan daftarnya siap disalin saat ekspor. Pencarian Google berlisensi Creative Commons dibuka di tab baru, lalu gambarnya diunggah beserta kreditnya.
 - **Editor**: teks, urutan, potongan, warna, gerak, gambar, musik dan efek suara, dengan urungkan dan ulangi.
 - **Animasi kertas**: stop motion, lipat, remas, atau sobek untuk seluruh klip, lengkap dengan suara gemerisiknya.
 - **Musik**: bawaan aplikasi, lagu sendiri (MP3, M4A, WAV), atau dibuat ElevenLabs mengikuti alur cerita. Volume musik, suara, dan efek diatur terpisah, dan musik mengecil sendiri saat ada suara.
