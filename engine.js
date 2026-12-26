@@ -235,6 +235,12 @@ function motif(x, tid, bgk, pal, l, t, idx, dur) {
     if (k === 0) { x.beginPath(); x.arc(W, H, 900 * q, Math.PI, Math.PI * 1.5); x.lineTo(W, H); x.fill(); } else if (k === 1) x.fillRect(0, H - 700 * q, W, 700); else if (k === 2) { x.beginPath(); x.moveTo(0, H); x.lineTo(0, H - 1100 * q); x.lineTo(W, H - 420 * q); x.lineTo(W, H); x.fill(); } else for (let i = 0; i < 5; i++) x.fillRect(i * 216 + 30, H - (300 + i * 170) * q, 150, 1500); x.restore(); }
   if (tid === 'panggung' && bgk === 'gelap') { x.fillStyle = pal.accent; x.globalAlpha = .9; x.fillRect(0, 1888, W * pr(t, 0, dur), 32); x.globalAlpha = 1; }
 }
+/* baris bawah: sumber dan copyright. Digambar paling akhir supaya tetap diam saat adegan berganti */
+export const MARK = `© ${new Date().getFullYear()} by YMD`;
+function footer(x, P, i, src) {
+  const t = [P.credit?.slice(0, 60), (P.mark ?? MARK).slice(0, 40)].filter(Boolean).join('   '), sc = P.scenes[i]; if (!t || !sc) return; const foto = sc.lay === 'penuh' && src?.img;
+  x.save(); x.font = fstr(['Schibsted Grotesk', 400], 31); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.globalAlpha = .85; x.fillStyle = foto ? '#ffffff' : palette(THEMES[P.theme], sc, i, P.accent).ink; if (foto) { x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 12; } if (P.theme === 'poster') { x.textAlign = 'right'; x.fillText(t, 958, 118, 520); } else x.fillText(t, 540, 1860, 960); x.restore(); // di Poster bagian bawahnya blok warna yang berganti, jadi ditaruh di atas
+}
 function header(x, P, th, tid, bgk, pal, idx, l) {
   const f = ['Inter Tight', 300]; const small = (s, px, py, al, sz = 27) => { x.font = fstr(tid === 'kliping' ? ['Geist Mono', 400] : tid === 'koran' ? ['Playfair Display', 400, 'italic'] : tid === 'biru' ? ['IBM Plex Sans Condensed', 300] : tid === 'panggung' ? ['Barlow', 300] : tid === 'poster' ? ['Rubik', 300] : ['Inter Tight', 300], sz); x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillStyle = pal.ink; x.globalAlpha = .86; x.fillText(s, px, py); };
   x.save(); const ti = (P.title || '').slice(0, 40), pg = String(idx + 1);
@@ -246,7 +252,6 @@ function header(x, P, th, tid, bgk, pal, idx, l) {
     else if (tid === 'poster') { small(ti, 66, 118, 'left', 30); disc(x, 990, 107, 14, pal.ink); }
     else small(ti, 540, 118, 'center', 28);
   }
-  if (P.credit) { x.textAlign = 'center'; small(P.credit.slice(0, 60), 540, 1868, 'center', 24); }
   x.restore(); x.globalAlpha = 1; x.textAlign = 'left';
 }
 
@@ -265,6 +270,7 @@ export class Renderer {
     x.setTransform(k, 0, 0, k, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
     drawScene(x, P, i, lt, src, arts, { hit: this.hit = {} });
     if (!still && this.sv === i && lt < TR) this.trans(P, i, lt / TR);
+    footer(x, P, i, src);
     const g = THEMES[P.theme].grain; if (g) { x.save(); x.globalCompositeOperation = 'overlay'; x.globalAlpha = g; x.imageSmoothingEnabled = true; x.drawImage(noises()[this.fi % 4], 0, 0, W, H); x.restore(); }
   }
   trans(P, i, p) {

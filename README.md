@@ -8,6 +8,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Durasi**: 30, 45, 60, 90 atau 300 detik.
 - **Otomatis**: momen, kata kunci, latar dan efek dipilih di perangkat dari transkripnya, tanpa kunci API dan tanpa mengirim apa pun.
 - **106 gambar bawaan**: digambar oleh Claude, dicocokkan dengan kata yang diucapkan (Indonesia dan Inggris), dan warnanya mengikuti tema. Bisa dicari dan diganti per adegan.
+- **Copyright**: tulisan "© 2026 by YMD" di setiap video, bisa diganti atau disembunyikan di Teks, dan pilihannya diingat.
 - **Bisa dipasang**: di iPhone dan iPad lewat Safari, Bagikan, Tambah ke Layar Utama. Setelah dibuka sekali, app jalan tanpa internet.
 - **Tema**: beberapa gaya kertas, tipografi dan kliping, bisa diganti kapan saja.
 - **Model Claude**: Opus, Sonnet, Haiku atau Fable, dipakai untuk memilih momen dan menggambar.
@@ -61,3 +62,5 @@ node scripts/check.mjs
 ## Kredit
 
 Whisper (OpenAI), MediaPipe (Google), Transformers.js, ONNX Runtime, Mediabunny dan FFmpeg. Rinciannya di [THIRD_PARTY.md](THIRD_PARTY.md).
+
+© 2026 by YMD

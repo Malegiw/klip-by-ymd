@@ -15,6 +15,7 @@ Pemilik repo: Yan, akun GitHub `Malegiw`.
 
 - Yan memakai versi GitHub sebagai app utamanya. Tekan Buat klip harus langsung jadi, tanpa kunci API Claude dan tanpa jendela tambahan.
 - File JS baru harus didaftarkan di `scripts/site.mjs` dan `scripts/check.mjs`, kalau tidak file itu tidak ikut tayang.
+- Kalau Yan bilang gambar tidak cocok atau minta gambar baru: gambar di `gambar.js`, beri kata kunci yang ia sebut, lalu push supaya langsung muncul di app.
 - Gambar baru ditulis di `gambar.js` dengan pena yang sama, tanpa logo dan tanpa tokoh.
 - Repo ini publik. Video, foto dan suara orang lain tidak boleh masuk, termasuk video referensi untuk uji. Kunci API tidak boleh masuk.
 - Kunci API pemakai hanya disimpan di browser dan hanya dikirim ke api.anthropic.com atau api.elevenlabs.io. Daftar alamat yang diizinkan ada di `scripts/site.mjs`.
