@@ -12,6 +12,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Bisa dipasang**: di iPhone dan iPad lewat Safari, Bagikan, Tambah ke Layar Utama. Setelah dibuka sekali, app jalan tanpa internet.
 - **Tema**: beberapa gaya kertas, tipografi dan kliping, bisa diganti kapan saja.
 - **Model Claude**: Opus, Sonnet, Haiku atau Fable, dipakai untuk memilih momen dan menggambar.
+- **Foto internet**: nama yang disebut di naskah dicarikan fotonya otomatis, atau dicari manual per adegan. Sumbernya Openverse dan Wikimedia Commons, hanya CC0, domain publik, dan CC BY. Daftar kredit fotonya siap disalin saat ekspor.
 - **Editor**: teks, urutan, potongan, warna, gerak, gambar, musik dan efek suara, dengan urungkan dan ulangi.
 - **Musik**: bawaan aplikasi, lagu sendiri (MP3, M4A, WAV), atau dibuat ElevenLabs mengikuti alur cerita. Volume musik, suara, dan efek diatur terpisah, dan musik mengecil sendiri saat ada suara.
 - **Narasi**: pasang file suara, atau buat langsung dari akun ElevenLabs. Kata di layar mengikuti waktu suaranya.
@@ -31,6 +32,7 @@ Yang berbeda di GitHub Pages:
 - **Momen dan gambar** selalu dipilih otomatis di perangkat. Kunci API Claude boleh dipasang bila ingin Claude yang memilih dan menggambar; itu dibayar terpisah dari langganan.
 - **ElevenLabs** memakai kunci API sendiri dengan izin Text to Speech, Voices (Read), dan Music Generation kalau mau dibuatkan musik. Kunci dipasang sekali di halaman depan, sesudah itu setiap Buat klip langsung bernarasi dan kata di layar mengikuti suaranya.
 - Lagu yang dipasang sendiri tetap di perangkat itu dan tidak diunggah ke mana pun. Pakai lagu yang memang boleh dipakai.
+- Pencarian foto hanya mengirim kata pencariannya ke api.openverse.org atau commons.wikimedia.org. Bisa dimatikan dengan memilih gambar Bawaan. Lisensi foto tidak mencakup hak atas tokoh atau merek di dalamnya.
 - Kunci disimpan di browser itu saja dan hanya dikirim ke api.anthropic.com atau api.elevenlabs.io. Jangan dipakai di komputer bersama.
 
 Video YouTube tidak bisa diambil langsung dari link, karena YouTube tidak mengizinkan halaman web mengunduh isi video. Karena itu app memakai transkrip atau file yang kamu punya.

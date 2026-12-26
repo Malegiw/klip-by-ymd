@@ -195,7 +195,7 @@ const artRules = (theme, a, b, max) => `Gaya: ${STY[theme] || STY.kliping}.
 Bentuk: proporsi nyata, satu arah cahaya dari kiri atas, tiap bidang punya sisi terang dan sisi gelap, ${a} sampai ${b} elemen path, polygon, rect, circle, atau ellipse. Kurva untuk benda melengkung. Detail yang membuat benda itu khas harus ada (baut, lipatan, tekstur sederhana).
 Batas: viewBox 0 0 800 800, benda mengisi 85% bidang, latar transparan. Tanpa teks, tanpa filter, tanpa image, tanpa script, tanpa animasi, tanpa logo atau tokoh dan karakter terkenal. Tiap SVG di bawah ${max} karakter, atribut memakai kutip tunggal.`;
 export function artPrompt(list, theme) {
-  return `Gambar ${list.length} ilustrasi SVG untuk video. Tiap gambar satu benda besar yang langsung dikenali, dilihat dari sudut tiga perempat atau samping, tanpa latar.
+  return `Gambar ${list.length} ilustrasi SVG untuk video. Tiap gambar satu benda besar yang langsung dikenali, dilihat dari sudut tiga perempat atau samping, tanpa latar. Kalau kalimatnya menyebut tokoh film atau komik, merek, atau orang terkenal, jangan gambar tokoh, logo, atau orangnya; pilih benda umum yang mewakili suasananya.
 
 ${artRules(theme, 25, 70, 6000)}
 
