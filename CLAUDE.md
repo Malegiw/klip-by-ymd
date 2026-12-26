@@ -18,6 +18,7 @@ Pemilik repo: Yan, akun GitHub `Malegiw`.
 - Kalau Yan bilang gambar tidak cocok atau minta gambar baru: gambar di `gambar.js`, beri kata kunci yang ia sebut, lalu push supaya langsung muncul di app.
 - Gambar baru ditulis di `gambar.js` dengan pena yang sama, tanpa logo dan tanpa tokoh.
 - Repo ini publik. Video, foto dan suara orang lain tidak boleh masuk, termasuk video referensi untuk uji. Kunci API tidak boleh masuk.
+- Musik: `P.mus` menunjuk AudioBuffer di `songs` (media.js) dan file `P.id:P.mus` di IndexedDB. Rencana musik ElevenLabs dibuat `alurMusik` (ai.js) dari rasa tiap adegan, tiap bagian 3 sampai 120 detik, model `music_v2_5`.
 - Kunci API pemakai hanya disimpan di browser dan hanya dikirim ke api.anthropic.com atau api.elevenlabs.io. Daftar alamat yang diizinkan ada di `scripts/site.mjs`.
 - Yan tidak mau alur salin-tempel ke chat Claude. Jangan dihidupkan lagi. Jangan juga menambah login akun Claude atau token langganan ke app ini, karena Anthropic tidak mengizinkannya.
 - Bentuk data proyek dan nama kunci penyimpanan tidak boleh berubah tanpa cara membuka proyek lama.

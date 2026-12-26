@@ -13,6 +13,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Tema**: beberapa gaya kertas, tipografi dan kliping, bisa diganti kapan saja.
 - **Model Claude**: Opus, Sonnet, Haiku atau Fable, dipakai untuk memilih momen dan menggambar.
 - **Editor**: teks, urutan, potongan, warna, gerak, gambar, musik dan efek suara, dengan urungkan dan ulangi.
+- **Musik**: bawaan aplikasi, lagu sendiri (MP3, M4A, WAV), atau dibuat ElevenLabs mengikuti alur cerita. Volume musik, suara, dan efek diatur terpisah, dan musik mengecil sendiri saat ada suara.
 - **Narasi**: pasang file suara, atau buat langsung dari akun ElevenLabs. Kata di layar mengikuti waktu suaranya.
 - **Transkripsi di perangkat**: suara dibaca Whisper di browser. File video tidak dikirim ke mana pun.
 - **Ekspor MP4**: 720×1280 atau 1080×1920, H.264 dan AAC.
@@ -28,7 +29,8 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 Yang berbeda di GitHub Pages:
 
 - **Momen dan gambar** selalu dipilih otomatis di perangkat. Kunci API Claude boleh dipasang bila ingin Claude yang memilih dan menggambar; itu dibayar terpisah dari langganan.
-- **ElevenLabs** memakai kunci API sendiri dengan izin Text to Speech dan Voices (Read). Kunci dipasang sekali di halaman depan, sesudah itu setiap Buat klip langsung bernarasi dan kata di layar mengikuti suaranya.
+- **ElevenLabs** memakai kunci API sendiri dengan izin Text to Speech, Voices (Read), dan Music Generation kalau mau dibuatkan musik. Kunci dipasang sekali di halaman depan, sesudah itu setiap Buat klip langsung bernarasi dan kata di layar mengikuti suaranya.
+- Lagu yang dipasang sendiri tetap di perangkat itu dan tidak diunggah ke mana pun. Pakai lagu yang memang boleh dipakai.
 - Kunci disimpan di browser itu saja dan hanya dikirim ke api.anthropic.com atau api.elevenlabs.io. Jangan dipakai di komputer bersama.
 
 Video YouTube tidak bisa diambil langsung dari link, karena YouTube tidak mengizinkan halaman web mengunduh isi video. Karena itu app memakai transkrip atau file yang kamu punya.

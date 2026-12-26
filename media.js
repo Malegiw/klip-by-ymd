@@ -47,6 +47,17 @@ export class Media {
 
 /* ---------- campuran suara ---------- */
 const nb = (oc, d) => { const b = oc.createBuffer(1, d * SR, SR), x = b.getChannelData(0); let s = 1234567; for (let i = 0; i < x.length; i++) { s = Math.imul(s, 1103515245) + 12345 | 0; x[i] = (s >>> 16 & 32767) / 16384 - 1; } return b; };
+/* lagu yang dipasang pemakai atau dibuat ElevenLabs: id -> AudioBuffer */
+export const songs = new Map();
+export async function openSong(blob) { if (blob.size > 60e6) throw new Error('File lagunya terlalu besar. Maksimal 60 MB.'); let b; try { b = await new OfflineAudioContext(2, 1, SR).decodeAudioData(await blob.arrayBuffer()); } catch { throw new Error('File lagu ini belum bisa dibaca. Coba MP3, M4A, atau WAV.'); } if (b.duration < 1) throw new Error('Lagunya terlalu pendek.'); return b; }
+/* bagian klip yang ada ucapannya, dalam waktu klip */
+function ucapan(P, TL) { const L = []; P.scenes.forEach((s, i) => s.words.forEach(w => { const a = TL[i].t0 + w.a - s.a, b = TL[i].t0 + w.b - s.a, l = L.at(-1); if (l && a - l[1] < .7) l[1] = Math.max(l[1], b); else L.push([a, b]); })); return L; }
+function putar(oc, buf, P, TL, S, out, adaSuara) {
+  const v = S.music, g = oc.createGain(), T = TL.total, X = .8, st = Math.min(Math.max(0, S.mst || 0), Math.max(0, buf.duration - 1)); g.connect(out); g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(v, .25);
+  if (adaSuara && S.duck !== false) for (const [a, b] of ucapan(P, TL)) { const q = Math.max(.26, a - .18); g.gain.setTargetAtTime(v * .32, q, .07); g.gain.setTargetAtTime(v, b + .12, .22); }
+  const e = oc.createGain(); e.connect(g); e.gain.setValueAtTime(1, Math.max(0, T - 1.4)); e.gain.linearRampToValueAtTime(0, T);
+  for (let t = 0, off = st, n = 0; t < T - .05 && n < 400; n++) { const s = oc.createBufferSource(), f = oc.createGain(), len = Math.min(buf.duration - off, T - t + .05), lagi = t + len < T - .05, x = Math.min(X, len / 3); s.buffer = buf; s.connect(f).connect(e); if (n) { f.gain.setValueAtTime(0, t); f.gain.linearRampToValueAtTime(1, t + x); } if (lagi) { f.gain.setValueAtTime(1, t + len - x); f.gain.linearRampToValueAtTime(0, t + len); } s.start(t, off, len); if (!lagi) break; t += len - x; off = 0; }
+}
 export async function mixAudio(P, media, sig) {
   const TL = timeline(P), oc = new OfflineAudioContext(2, Math.max(1, Math.ceil(TL.total * SR)), SR), S = P.snd || {}, master = oc.createDynamicsCompressor(); master.threshold.value = -9; master.ratio.value = 5; master.attack.value = .004; master.release.value = .16; master.connect(oc.destination);
   const vo = oc.createGain(); vo.gain.value = S.voice ?? 1; vo.connect(master);
@@ -67,7 +78,8 @@ export async function mixAudio(P, media, sig) {
     const scr = t => { const s = oc.createBufferSource(), f = oc.createBiquadFilter(), g = oc.createGain(); s.buffer = N; f.type = 'bandpass'; f.frequency.value = 1500; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + .02); g.gain.linearRampToValueAtTime(0, t + .26); s.connect(f).connect(g).connect(fx); s.start(t, .1, .3); };
     P.scenes.forEach((sc, i) => { const t0 = TL[i].t0, k = Math.min(sc.words.length - 1, sc.key?.[0] ?? sc.words.length - 1), tk = t0 + Math.max(0, sc.words[k].a - sc.a); if (i) whoosh(t0 + .10); thud(tk, .55); if (sc.fx === 'potong') thud(tk + .34, .7); if (sc.fx === 'coret') scr(tk + .32); });
   }
-  if ((S.music ?? 0) > 0) {
+  const lagu = P.mus && songs.get(P.mus); if (lagu && (S.music ?? 0) > 0) putar(oc, lagu, P, TL, S, master, !!(media?.at && (S.voice ?? 1) > 0));
+  else if ((S.music ?? 0) > 0 && !P.mus) {
     const m = oc.createGain(); m.gain.value = S.music * .5; m.connect(master); const roots = [38, 34, 41, 36], hz = n => 440 * 2 ** ((n - 69) / 12), bar = 2.4;
     for (let t = 0, i = 0; t < TL.total; t += bar, i++) { const r = roots[i % 4]; for (const n of [r, r + 7, r + 12, r + 15 + (i % 4 ? 1 : 0)]) for (const dt of [-4, 4]) { const o = oc.createOscillator(), f = oc.createBiquadFilter(), g = oc.createGain(); o.type = 'sawtooth'; o.frequency.value = hz(n); o.detune.value = dt; f.type = 'lowpass'; f.frequency.value = 620; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.045, t + .5); g.gain.linearRampToValueAtTime(0, t + bar + .4); o.connect(f).connect(g).connect(m); o.start(t); o.stop(Math.min(TL.total, t + bar + .4)); }
       for (let b = 0; b < 4; b++) { const at = t + b * bar / 4; if (at >= TL.total) break; const o = oc.createOscillator(), g = oc.createGain(); o.frequency.value = hz(r - 12 + (b % 2 ? 12 : 0)); g.gain.setValueAtTime(.34, at); g.gain.exponentialRampToValueAtTime(.001, at + .22); o.connect(g).connect(m); o.start(at); o.stop(at + .25); } }

@@ -161,6 +161,27 @@ export function autoPlan(U, T, video) {
   return P;
 }
 
+/* ---------- musik mengikuti alur cerita ---------- */
+const BAIK = /\b(kuat|makin kuat|berhasil|sukses|menang|selamat|bisa|harapan|mulai|maju|tumbuh|naik|percaya|semangat|bahagia|syukur|akhirnya|solusi|jawabannya|lebih baik|strong\w*|success\w*|win|hope|grow|better|finally|believe|together|choose|goal)\b/i;
+export const GAYA = {
+  sinematik: ['Sinematik', ['cinematic underscore', 'warm strings', 'felt piano', 'soft pulses', 'modern documentary', 'clean mix', '90 bpm']],
+  epik: ['Epik', ['epic orchestral', 'deep percussion', 'brass swells', 'string ostinato', 'trailer music', 'wide mix', '100 bpm']],
+  lofi: ['Lofi santai', ['lofi hip hop', 'dusty drums', 'mellow electric piano', 'warm bass', 'vinyl texture', 'relaxed', '80 bpm']],
+  elektronik: ['Elektronik', ['modern electronic', 'tight drums', 'analog synth bass', 'plucky arpeggio', 'tech product video', 'clean mix', '112 bpm']],
+  piano: ['Piano lembut', ['solo felt piano', 'intimate', 'soft pads', 'emotional', 'sparse', 'close mic', '72 bpm']],
+  ceria: ['Pop ceria', ['upbeat pop instrumental', 'bright guitar', 'claps', 'bouncy bass', 'positive', 'clean mix', '118 bpm']]
+};
+const RASA = { buka: ['Pembuka', 'Intro', ['inviting opening', 'light arrangement', 'curious']], tegang: ['Tegang', 'Tension', ['tense', 'darker harmony', 'low pulse', 'suspended', 'sparse']], datar: ['Bercerita', 'Story', ['steady groove', 'understated', 'supports narration']], naik: ['Bangkit', 'Uplift', ['uplifting', 'fuller arrangement', 'brighter harmony', 'forward momentum']], tutup: ['Penutup', 'Outro', ['resolving', 'final hit', 'gentle ending']] };
+/* adegan dikelompokkan menurut rasanya, tiap bagian minimal 4 detik, lalu dijadikan rencana musik */
+export function alurMusik(P, total, gaya) {
+  const dur = P.scenes.map((s, i) => s.b - s.a), sum = dur.reduce((a, b) => a + b, 0), k = total / sum, L = [];
+  P.scenes.forEach((s, i) => { const t = s.words.map(w => w.w).join(' '), r = BAIK.test(t) && !/\b(tidak|bukan|jangan|tanpa|not|never|no)\b/i.test(t) ? 'naik' : BURUK.test(t) || s.fx === 'potong' || s.fx === 'coret' ? 'tegang' : 'datar', l = L.at(-1); if (l && l.r === r) l.d += dur[i] * k; else L.push({ r, d: dur[i] * k }); });
+  for (let i; L.length > 1 && (i = L.findIndex(x => x.d < 4)) >= 0;) { const a = L[i - 1], b = L[i + 1], j = !a ? i + 1 : !b ? i - 1 : a.d < b.d ? i - 1 : i + 1; if (L[i].d > L[j].d) L[j].r = L[i].r; L[j].d += L[i].d; L.splice(i, 1); for (let q = L.length - 1; q > 0; q--) if (L[q].r === L[q - 1].r) { L[q - 1].d += L[q].d; L.splice(q, 1); } }
+  while (L.length > 12) { const i = L.reduce((m, x, q) => q && x.d < L[m].d ? q : m, 1); L[i - 1].d += L[i].d; L.splice(i, 1); }
+  if (L[0].d > 9) { L[0].d -= 4; L.unshift({ r: 'buka', d: 4 }); } if (L.at(-1).d > 9) { L.at(-1).d -= 4.5; L.push({ r: 'tutup', d: 4.5 }); }
+  const base = (GAYA[gaya] || GAYA.sinematik)[1]; let t = 0; return L.flatMap(x => x.d <= 118 ? [x] : Array.from({ length: Math.ceil(x.d / 118) }, (_, i, A) => ({ r: x.r, d: x.d / Math.ceil(x.d / 118) }))).map((x, i) => { const [label, nama, g] = RASA[x.r], q = { label, nama, detik: Math.max(3, x.d), mulai: t, gaya: [...(i ? base.slice(0, 4) : base), ...g, 'instrumental'] }; t += x.d; return q; });
+}
+
 /* ---------- gambar SVG ---------- */
 const STY = {
   kliping: 'potongan foto majalah lama bernada sepia: #2b1509 #6b3f1f #a8703c #d9a066 #ffe3c0 dan satu aksen hijau #5cab13 pada bagian kecil',

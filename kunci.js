@@ -26,8 +26,8 @@ export function apiSample() {
 const EL = 'https://api.elevenlabs.io';
 async function el(path, o = {}) {
   let r; try { r = await fetch(EL + path, { ...o, headers: { 'xi-api-key': Kunci.get('eleven'), ...(o.body ? { 'content-type': 'application/json' } : {}) } }); } catch { throw new Error('Tidak bisa menghubungi ElevenLabs. Cek koneksi internet.'); }
-  if (r.ok) return r.json(); let m = '', c = ''; try { const d = (await r.json()).detail; m = d?.message || (typeof d === 'string' ? d : ''); c = d?.status || d?.code || ''; } catch {}
-  if (/quota|credit/i.test(c + m)) throw new Error('Kuota ElevenLabs tidak cukup untuk naskah ini.'); if (/permission/i.test(c + m)) throw new Error('Kunci ElevenLabs belum punya izin. Aktifkan Text to Speech dan Voices (Read) pada kuncinya.'); if (r.status === 401) throw new Error('Kunci ElevenLabs ditolak. Cek lagi kuncinya.'); if (r.status === 429) throw new Error('ElevenLabs sedang ramai. Coba lagi sebentar.'); throw new Error(m || 'ElevenLabs menolak permintaan ini.');
+  if (r.ok) return o.blob ? r.blob() : r.json(); let m = '', c = ''; try { const d = (await r.json()).detail; m = d?.message || (typeof d === 'string' ? d : ''); c = d?.status || d?.code || ''; } catch {}
+  if (/quota|credit/i.test(c + m)) throw new Error('Kuota ElevenLabs tidak cukup untuk naskah ini.'); if (/permission/i.test(c + m) && o.blob) throw new Error('Kunci ElevenLabs belum boleh membuat musik. Aktifkan izin Music Generation pada kuncinya.'); if (r.status === 402 || /paid|subscription|upgrade|plan_required/i.test(c + m)) throw new Error('Paket ElevenLabs-mu belum mencakup permintaan ini. Cek halaman langganannya.'); if (/permission/i.test(c + m)) throw new Error('Kunci ElevenLabs belum punya izin. Aktifkan Text to Speech dan Voices (Read) pada kuncinya.'); if (r.status === 401) throw new Error('Kunci ElevenLabs ditolak. Cek lagi kuncinya.'); if (r.status === 429) throw new Error('ElevenLabs sedang ramai. Coba lagi sebentar.'); throw new Error(m || 'ElevenLabs menolak permintaan ini.');
 }
 let voicesP; export const suara = () => voicesP ||= el('/v2/voices?page_size=100&include_total_count=false').then(j => (j.voices || []).map(v => ({ id: v.voice_id, name: v.name, lang: v.labels?.language || '' }))).catch(e => { voicesP = null; throw e; });
 export const lupaSuara = () => { voicesP = null; };
@@ -37,3 +37,8 @@ export async function narasi(text, voice) {
 }
 /* waktu per huruf menjadi waktu per kata */
 export function kataDari(a) { if (!a?.characters) return []; const W = []; let c = null; a.characters.forEach((ch, i) => { if (/\s/.test(ch)) { c = null; return; } const s = a.character_start_times_seconds[i], e = a.character_end_times_seconds[i]; if (!c) W.push(c = { w: '', a: s, b: e }); c.w += ch; c.b = e; }); return W; }
+/* musik instrumental menurut rencana bagian: [{ nama, detik, gaya: [...] }] */
+export async function musik(bagian) {
+  const chunks = bagian.map(b => ({ text: `[${b.nama}]`, duration_ms: Math.round(b.detik * 1000), positive_styles: b.gaya, negative_styles: ['vocals', 'singing', 'lyrics', 'spoken word', 'harsh noise'], context_adherence: 'high' }));
+  const b = await el('/v1/music', { method: 'POST', blob: true, body: JSON.stringify({ model_id: 'music_v2_5', composition_plan: { chunks } }) }); return new File([b], 'musik-elevenlabs.mp3', { type: b.type || 'audio/mpeg' });
+}

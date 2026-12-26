@@ -16,7 +16,7 @@ export class Store {
     if (this.col) { const c = { ...p }; let s = JSON.stringify(c); if (s.length > 230000) { delete c.units; s = JSON.stringify(c); } if (new Blob([s]).size < 250000) { this.next = c; if (!this.run) { this.run = 1; try { while (this.next) { const n = this.next; this.next = null; await this.col.doc(n.id).set(JSON.parse(JSON.stringify(n))); ok = true; } } catch {} this.run = 0; } else ok = true; } }
     return ok;
   }
-  async del(id) { try { const p = await idb.get('proj', id); await idb.del('proj', id); await idb.del('file', id); if (p?.nar) await idb.del('file', id + ':' + p.nar); } catch {} if (this.col) try { await this.col.doc(id).set({ id, gone: true, upd: Date.now() }); } catch {} }
+  async del(id) { try { await idb.del('proj', id); await idb.del('file', id); for (const k of await tx('file', 'readonly', o => o.getAllKeys())) if (String(k).startsWith(id + ':')) await idb.del('file', k); } catch {} if (this.col) try { await this.col.doc(id).set({ id, gone: true, upd: Date.now() }); } catch {} }
   file(id) { return idb.get('file', id).catch(() => null); }
   async putFile(id, f) { try { await idb.set('file', id, f); return true; } catch { return false; } }
 }
