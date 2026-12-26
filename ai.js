@@ -44,6 +44,12 @@ export function makeUnits(words, dur) {
   for (let i = 1; i < U.length; i++) if (U[i].a < U[i - 1].b) U[i].a = U[i - 1].b = (U[i].a + U[i - 1].b) / 2;
   return U.filter(u => u.b - u.a > .15).map((u, i) => ({ ...u, i }));
 }
+/* tempo sedang dan santai: potongan pendek di tengah kalimat digabung supaya adegannya tidak berkedip */
+export function gabungPendek(U, tempo) {
+  const min = { sedang: 1.25, santai: 1.7 }[tempo]; if (!min) return U; const L = U.map(u => ({ ...u, w: [...u.w] }));
+  for (let i = 0; i < L.length - 1; i++) { const u = L[i], n = L[i + 1]; if (/[.?!…]["”']?$/.test(u.w.at(-1).w)) continue; if ((u.b - u.a < min || n.b - n.a < min * .8) && u.w.length + n.w.length <= 9 && n.b - u.a < 3.9) { u.w.push(...n.w); u.b = n.b; L.splice(i + 1, 1); i--; } }
+  return L.map((u, i) => ({ ...u, i }));
+}
 const utext = u => u.w.map(w => w.w).join(' ');
 const clean = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').trim();
 

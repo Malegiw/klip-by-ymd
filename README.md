@@ -15,7 +15,9 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Foto internet**: nama yang disebut di naskah dicarikan fotonya otomatis, atau dicari manual per adegan. Sumbernya Wikimedia Commons, dengan Openverse sebagai cadangan pencarian manual, hanya CC0, domain publik, dan CC BY. Nama pembuat dan lisensinya tampil di foto, dan daftarnya siap disalin saat ekspor. Pencarian Google berlisensi Creative Commons dibuka di tab baru, lalu gambarnya diunggah beserta kreditnya.
 - **Editor**: teks, urutan, potongan, warna, gerak, gambar, musik dan efek suara, dengan urungkan dan ulangi.
 - **Warna foto**: warna asli atau ikut tema, per adegan atau sekaligus semua.
-- **Animasi kertas**: stop motion, lipat, remas, atau sobek untuk seluruh klip, lengkap dengan suara gemerisiknya.
+- **Efek animasi**: api, ledakan, percikan, petir, hujan, salju, asap, dan konfeti beserta suaranya, dipasang otomatis menurut kata atau dipilih per adegan.
+- **Tempo perpindahan**: cepat, sedang, atau santai, dengan jeda sesudah kalimat selesai.
+- **Animasi kertas**: stop motion, lipat, remas, sobek, atau bakar untuk seluruh klip, lengkap dengan suara gemerisiknya.
 - **Musik**: bawaan aplikasi, lagu sendiri (MP3, M4A, WAV), atau dibuat ElevenLabs mengikuti alur cerita. Volume musik, suara, dan efek diatur terpisah, dan musik mengecil sendiri saat ada suara.
 - **Narasi**: pasang file suara, atau buat langsung dari akun ElevenLabs. Kata di layar mengikuti waktu suaranya.
 - **Transkripsi di perangkat**: suara dibaca Whisper di browser. File video tidak dikirim ke mana pun.

@@ -1,4 +1,5 @@
 /* Klip by YMD: mesin gambar. Semua koordinat memakai kanvas logis 1080 x 1920. */
+import { EFEK, efekDepan, efekKilat, guncang, lembarTerbakar } from './efek.js';
 export const W = 1080, H = 1920, FPS = 30, TR = .27;
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 const pr = (t, a, b) => cl((t - a) / (b - a));
@@ -27,7 +28,7 @@ export const THEMES = {
 };
 export const LAYOUTS = { orang: 'Pembicara', foto: 'Bingkai', penuh: 'Layar penuh', gambar: 'Gambar', kata: 'Kata saja' };
 /* animasi kertas untuk seluruh klip: gerak patah-patah 12 gambar per detik, guntingan, lipatan, remasan, sobekan */
-export const KERTAS = { '': 'Mati', stop: 'Stop motion', lipat: 'Lipat', remas: 'Remas', sobek: 'Sobek' };
+export const KERTAS = { '': 'Mati', stop: 'Stop motion', lipat: 'Lipat', remas: 'Remas', sobek: 'Sobek', bakar: 'Bakar' };
 export const FX = { tegas: 'Tegas', potong: 'Terpotong', coret: 'Dicoret', getar: 'Bergetar', tumpuk: 'Bertumpuk' };
 export const BGS = { terang: 'Terang', gelap: 'Gelap', aksen: 'Warna' };
 
@@ -216,6 +217,7 @@ export function drawScene(x, P, idx, t, src, arts, o = {}) {
   if (l === 'penuh') { pal.bg = th.bg.gelap.bg; pal.ink = '#ffffff'; pal.accent = P.accent || th.accent; }
   x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(backdrop(tid, bgk, pal.bg, pal.ink), 0, 0, W, H);
   if (sc.fx === 'getar' && t > tk) { const a = 26 * Math.exp(-6 * (t - tk)); x.translate(a * Math.sin(t * 71), a * Math.cos(t * 83)); }
+  const ef = EFEK[sc.efek] ? sc.efek : ''; if (ef) { const [gx, gy] = guncang(ef, t, tk); if (gx || gy) x.translate(gx, gy); }
   const isPic = l !== 'kata' && l !== 'penuh'; const phot = l === 'orang' || l === 'foto' || l === 'gambar';
   const box = boxOf(l);
   const L = layoutText(sc, th, box), E = sc.e ? bez(sc.e) : null, ez = (u, p) => E ? E(cl(u)) : eo(u, p), klip = tid === 'kliping', hit = o.hit || {}, KD = E ? .42 : .22;
@@ -249,6 +251,7 @@ export function drawScene(x, P, idx, t, src, arts, o = {}) {
     else { x.translate(540, cy + fl + 260 * (1 - q)); x.rotate((1 - q) * .10 + Math.sin(t * .9 + idx) * .008); x.globalAlpha *= eo(q * 1.6); x.drawImage(toned(art, thF), -w / 2, -h / 2, w, h); labelKredit(x, kreditGambar(P, sc.art), w, h, 1); } x.restore();
   }
   x.restore();
+  if (ef) efekDepan(x, ef, t, tk, { cy: hit.vis?.cy, gelap: bgk !== 'terang', tinta: pal.ink, aksen: pal.accent });
   // teks
   hit.txt = { cx: 540, cy: (L.top + L.bot) / 2, w: box.w, h: L.bot - L.top }; hit.kw = null; x.save(); mv(sc.tm, 540, hit.txt.cy);
   const isH = sc.fx === 'tumpuk';
@@ -263,7 +266,7 @@ export function drawScene(x, P, idx, t, src, arts, o = {}) {
     else word(x, it.t, th.big, it.s, th.track, kc, it.x, it.y, .1 + .9 * eo(p, 2), q > .98 ? 0 : bq * it.s * .10 | 0, 1 + (1 - q) * (E ? .45 : .10));
     if (sc.fx === 'coret') { const g = eo(pr(t, o0 + .32, o0 + .58)), w = sprite(it.t, th.big, it.s, th.track, kc).w; if (g > 0) { x.strokeStyle = bgk === 'aksen' ? pal.ink : (tid === 'koran' ? '#d4001a' : klip ? (bgk === 'terang' ? pal.ink : '#ffb673') : pal.accent); x.lineWidth = Math.max(10, it.s * .07); x.lineCap = 'round'; x.beginPath(); const y0 = it.y - it.s * .27; x.moveTo(it.x - 12, y0 + 10); for (let i = 1; i <= 24 * g; i++) { const u = i / 24; x.lineTo(it.x - 12 + (w + 24) * u, y0 + 10 - 22 * u + Math.sin(u * 9) * 5); } x.stroke(); } }
   }
-  x.restore(); x.restore(); header(x, P, th, tid, bgk, pal, idx, l);
+  x.restore(); x.restore(); header(x, P, th, tid, bgk, pal, idx, l); if (ef) efekKilat(x, ef, t, tk);
 }
 function disc(x, cx, cy, r, c) { x.fillStyle = c; x.beginPath(); x.arc(cx, cy, Math.max(0, r), 0, 7); x.fill(); }
 function fade(x, c, y0, y1, a) { const g = x.createLinearGradient(0, y0, 0, y1), h = c.replace('#', ''), v = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).join(); g.addColorStop(0, `rgba(${v},0)`); g.addColorStop(1, `rgba(${v},${a})`); x.fillStyle = g; x.fillRect(-60, y0, W + 120, y1 - y0 + 60); }
@@ -277,7 +280,7 @@ function motif(x, tid, bgk, pal, l, t, idx, dur) {
 /* baris bawah: sumber dan copyright */
 export const MARK = `© ${new Date().getFullYear()} by YMD`;
 function footer(x, P, i, src) {
-  const t = [P.credit?.slice(0, 60), (P.mark ?? MARK).slice(0, 40)].filter(Boolean).join('   '), sc = P.scenes[i]; if (!t || !sc) return; const foto = sc.lay === 'penuh' && src?.img;
+  const t = [P.credit?.slice(0, 60), (P.mark ?? MARK).slice(0, 40)].filter(Boolean).join('   '), sc = P.scenes[i]; if (!t || !sc) return; const foto = (sc.lay === 'penuh' && src?.img) || ['api', 'ledak'].includes(sc.efek);
   x.save(); x.font = fstr(['Schibsted Grotesk', 400], 31); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.globalAlpha = .85; x.fillStyle = foto ? '#ffffff' : palette(THEMES[P.theme], sc, i, P.accent).ink; if (foto) { x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 12; } if (P.theme === 'poster') { x.textAlign = 'right'; x.fillText(t, 958, 118, 520); } else x.fillText(t, 540, 1860, 960); x.restore(); // di Poster bagian bawahnya blok warna yang berganti, jadi ditaruh di atas
 }
 function header(x, P, th, tid, bgk, pal, idx, l) {
@@ -295,7 +298,9 @@ function header(x, P, th, tid, bgk, pal, idx, l) {
 }
 
 /* ---------- garis waktu ---------- */
-export function timeline(P) { let t = 0; const T = P.scenes.map(s => { const r = { t0: t, d: s.b - s.a }; t += r.d; return r; }); T.total = t; return T; }
+/* tempo: jeda sesudah kalimat selesai dan lama tampil paling singkat. v = bagian yang bersuara, d = seluruhnya. Klip dari video tidak diberi jeda, supaya gambarnya tidak membeku */
+export const TEMPO = { cepat: 'Cepat', sedang: 'Sedang', santai: 'Santai' }; const JEDA = { sedang: { akhir: .32, koma: .12, min: 1.9, tr: 1.35 }, santai: { akhir: .6, koma: .24, min: 2.6, tr: 1.75 } };
+export function timeline(P) { let t = 0; const J = P.video ? null : JEDA[P.tempo], n = P.scenes.length, T = P.scenes.map((s, i) => { const v = s.b - s.a, w = s.words.at(-1)?.w || '', h = !J ? 0 : i === n - 1 ? Math.max(.7, J.min - v) : /[.?!…]["”']?$/.test(w) ? Math.max(J.akhir, Math.min(1.1, J.min - v)) : /[,;:]$/.test(w) ? J.koma : 0, r = { t0: t, d: v + h, v }; t += r.d; return r; }); T.total = t; T.tr = J?.tr || 1; return T; }
 export function locate(TL, t) { for (let i = 0; i < TL.length; i++) if (t < TL[i].t0 + TL[i].d || i === TL.length - 1) return i; return 0; }
 
 export class Renderer {
@@ -307,15 +312,15 @@ export class Renderer {
     else if (i !== this.last) this.sv = -1;
     this.last = i; this.t = t; this.fi++;
     x.setTransform(k, 0, 0, k, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-    const K = P.kertas && KERTAS[P.kertas] ? P.kertas : '', TRk = K && K !== 'stop' ? .5 : TR, st = Math.floor(lt * KFPS + .001), lq = K && !still ? Math.min(TL[i].d - .001, (st + .5) / KFPS) : lt;
+    const K = P.kertas && KERTAS[P.kertas] ? P.kertas : '', bakar = K === 'bakar' || ['api', 'ledak'].includes(P.scenes[i - 1]?.efek), TRk = (bakar ? .75 : K && K !== 'stop' ? .5 : TR) * (bakar ? 1 : TL.tr || 1), st = Math.floor(lt * KFPS + .001), lq = K && !still ? Math.min(TL[i].d - .001, (st + .5) / KFPS) : lt;
     drawScene(x, P, i, lq, src, arts, { hit: this.hit = {}, t0: TL[i].t0 });
     footer(x, P, i, src); // sebelum transisi, supaya ikut lembarnya dan tidak tampak dobel
     if (K) { x.save(); x.globalCompositeOperation = 'soft-light'; x.globalAlpha = K === 'remas' ? .62 : .34; const kc = kusut()[K === 'remas' ? Math.floor((TL[i].t0 + lq) * 4) % 3 : i % 3], fx = i % 2 ? -1 : 1; x.translate(540, 960); x.scale(fx, 1); x.imageSmoothingQuality = 'high'; x.drawImage(kc, -540, -960, W, H); x.restore(); }
-    if (!still && this.sv === i && lt < TRk) this.trans(P, i, K ? cl(lq / TRk) : lt / TRk, K, st);
+    if (!still && this.sv === i && lt < TRk) this.trans(P, i, K ? cl(lq / TRk) : lt / TRk, bakar ? 'bakar' : K, st);
     const g = THEMES[P.theme].grain; if (g) { x.save(); x.globalCompositeOperation = 'overlay'; x.globalAlpha = g; x.imageSmoothingEnabled = true; x.drawImage(noises()[this.fi % 4], 0, 0, W, H); x.restore(); }
   }
   trans(P, i, p, K = '', st = 0) {
-    const x = this.x, w = this.c.width, h = this.c.height, tr = K === 'sobek' ? 'sobek' : K === 'lipat' || K === 'remas' ? K : THEMES[P.theme].tr; this.cur ||= mk(w, h); const cx = this.cur.getContext('2d'); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(this.c, 0, 0);
+    const x = this.x, w = this.c.width, h = this.c.height, tr = K === 'sobek' ? 'sobek' : ['lipat', 'remas', 'bakar'].includes(K) ? K : THEMES[P.theme].tr; this.cur ||= mk(w, h); const cx = this.cur.getContext('2d'); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(this.c, 0, 0);
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); const q = eio(p), v = eio(Math.min(1, p + .07)) - eio(Math.max(0, p - .07)), vert = i % 2 === 0, S = vert ? h : w;
     if (tr === 'sapu' || tr === 'geser') {
       const o = q * S; if (vert) { x.drawImage(this.snap, 0, -o); x.drawImage(this.cur, 0, S - o); } else { x.drawImage(this.snap, -o, 0); x.drawImage(this.cur, S - o, 0); }
@@ -325,6 +330,7 @@ export class Renderer {
     else if (tr === 'sobek') { // lembar lama disobek ke samping, tepi seratnya terlihat
       const o = q * (w * 1.14), sd = i % 2 ? 1 : -1, r = rnd(i * 53 + 3), N = 34, J = []; let z = 0; for (let j = 0; j <= N; j++) { z = z * .6 + (r() - .5) * 34; J.push(z); } const k = w / W, ed = d => { x.beginPath(); const bx = j => (sd > 0 ? o - w * .07 : w - o + w * .07) + (J[j] + d * sd) * k; if (sd > 0) x.moveTo(w * 2, 0); else x.moveTo(-w, 0); for (let j = 0; j <= N; j++) x.lineTo(bx(j), h * j / N); if (sd > 0) x.lineTo(w * 2, h); else x.lineTo(-w, h); x.closePath(); };
       x.drawImage(this.cur, 0, 0); x.fillStyle = 'rgba(40,15,0,.16)'; ed(-26); x.fill(); x.fillStyle = '#fff3e2'; ed(-12); x.fill(); x.save(); ed(0); x.clip(); x.drawImage(this.snap, o * .06 * sd, 0); x.restore(); }
+    else if (tr === 'bakar') lembarTerbakar(x, this.snap, this.cur, w, h, p, i);
     else if (tr === 'lipat') { // lembar lama dilipat ke atas, tiga lipatan dari bawah
       x.drawImage(this.cur, 0, 0); const n = 3, dh = h / n; let y = 0; for (let j = 0; j < n; j++) { const u = cl(q * n - (n - 1 - j)), f = Math.cos(u * Math.PI / 2), hj = dh * f; if (f < .02) break; if (u > 0) { x.fillStyle = 'rgba(30,14,2,.20)'; x.fillRect(0, y + hj, w, dh * .16 * (1 - f)); } x.drawImage(this.snap, 0, dh * j, w, dh, 0, y, w, hj + 1); if (u > 0) { x.fillStyle = `rgba(28,14,4,${.55 * (1 - f)})`; x.fillRect(0, y, w, hj + 1); } y += hj; } }
     else if (tr === 'remas') { // lembar lama diremas jadi bola lalu dilempar

@@ -63,7 +63,7 @@ export class Tracks {
     const { scenes: S, TL } = d; S.forEach((s, i) => {
       const t0 = TL[i].t0, t1 = t0 + TL[i].d; if (t1 < a || t0 > z) return; const D = q => t0 + cl(q - s.a, 0, TL[i].d), on = i === d.sel, k = Math.min(s.key[0], s.words.length - 1), k2 = Math.min(s.key[1], s.words.length - 1);
       if (on && d.mode !== 'susun') { const X = this.X(t0); this.x.fillStyle = 'rgba(255,255,255,.09)'; this.x.fillRect(X, 18, TL[i].d * this.px, this.H); }
-      for (const w of s.words) R('kata', D(w.a), D(w.b)); const p = d.peakOf?.(s); if (p) this.wave(R, t0, TL[i].d, p, 1);
+      for (const w of s.words) R('kata', D(w.a), D(w.b)); const p = d.peakOf?.(s); if (p) this.wave(R, t0, TL[i].v ?? TL[i].d, p, 1);
       R('potong', t0, t1, { t: 'adegan ' + (i + 1) }); if (on && d.mode === 'edit') { const y = this.rul + 2 * this.rh, h = this.rh; this.x.strokeStyle = '#fff'; this.x.lineWidth = 2; this.x.beginPath(); this.x.roundRect(this.X(t0) + 1, y + 1, Math.max(4, TL[i].d * this.px - 2), h - 2, 4); this.x.stroke(); this.x.fillStyle = '#fff'; for (const e of [t0, t1]) this.x.fillRect(this.X(e) - (e === t0 ? 0 : 4), y + h * .22, 3.5, h * .56); }
       const g = d.pic(s); if (g) R('gambar', t0, t1, { t: g.t, dash: g.wait });
       R('warna', t0, t1, { t: BGS[s.bg] }); const tk = D(s.words[k].a - .04); R('teks', tk, D(s.words[k2].b), { t: s.words[k].w }); R('grafis', tk, t1, { t: FX[s.fx] });
