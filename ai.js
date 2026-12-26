@@ -1,5 +1,6 @@
 /* Klip by YMD: transkrip, pemilihan momen, dan gambar lewat Claude. */
 import { IN_CLAUDE, apiSample } from './kunci.js';
+import { akar, cocok, label } from './gambar.js';
 export const MODELS = [
   { id: 'claude-opus-5-6', name: 'Opus 5.6', note: 'Cermat memilih momen', tier: 'complex' },
   { id: 'claude-sonnet-5-6', name: 'Sonnet 5.6', note: 'Seimbang', tier: 'default' },
@@ -130,14 +131,38 @@ export function buildScenes(U, plan, T, video) {
   let guard = 0; while (sum() < T * .88 && guard++ < 400) { let best = null; for (const s of S) { const n = by.get(s.u + 1); if (n && !S.some(q => q.u === n.i) && sum() + n.b - n.a <= T * 1.06 && (!best || (s.val || 3) > best.v)) best = { n, v: s.val || 3 }; } if (!best) break; const q = setKey(unitScene(best.n), ''); q.val = best.v - .1; q.bg = BG[best.n.i % 3]; q.lay = video ? ['orang', 'foto', 'kata'][best.n.i % 3] : 'kata'; S.push(q); S.sort((a, b) => a.a - b.a); }
   return S;
 }
-/* tanpa Claude: potongan paling padat, tampilan bergilir */
+/* ---------- pemilih momen di perangkat, tanpa Claude ---------- */
+const SEPI = new Set('yang dan di ke dari itu ini adalah untuk dengan pada juga ada akan jadi saya aku kita kami kamu anda dia mereka karena kalau kalo atau tapi tetapi sudah udah bisa lebih telah oleh agar supaya para sebuah suatu seorang lagi saja aja hanya masih pun ya nah kan sih dong deh lah kok tuh nih gitu gini begitu begini seperti kayak maka ketika saat bila jika namun serta sampai hingga sambil antara dalam luar atas bawah setelah sebelum sangat sekali banget paling semua setiap tiap banyak beberapa mau ingin punya mempunyai harus boleh dapat dapet daripada dipakai pakai ikut jauh kemudian memang langsung anggap sisanya sejak tadi dulu baru makin semakin maupun yaitu yakni adanya hal the a an and or of to in is it its that this you your we our they he she i me my for on with as at be are was were been will would can could have has had not do does did so but if then than there here what which who when from by about just very really gonna into out up because other others too these those them their one way much many more some any all only also even being am im its thats dont were youre theyre ive lets like know think get got going go went make made thing things something'.split(' '));
+const AWAL = /^(kenapa|mengapa|bagaimana|gimana|apa|apakah|pernahkah|tahukah|ternyata|jangan|bayangkan|rahasia|masalahnya|faktanya|sebenarnya|percaya|coba|setiap|ingat|why|how|what|imagine|never|stop|most|nobody|everyone|the truth)\b/i, SAMBUNG = /^(tapi|tetapi|namun|karena|sebab|jadi|lalu|kemudian|sehingga|maka|dan|atau|itu|itulah|ini|inilah|makanya|padahal|sedangkan|but|because|so|then|and|or|that|this|it|which)\b/i;
+const BASA = /(subscribe|like dan|komen|comment|tombol lonceng|selamat datang|welcome back|halo semua|hai semua|hello everyone|assalam|channel (ini|saya|kami)|sponsor|link di deskripsi|deskripsi|terima kasih sudah|thanks for watching|sampai jumpa)/i, TEGAS = /\b(paling|harus|penting|pertama|satu-satunya|tidak pernah|selalu|justru|bukan|padahal|ternyata|rahasia|kunci|terbesar|terbaik|never|always|most|must|only|biggest|best|secret|instead)\b/i;
+const BURUK = /\b(gagal|salah|takut|rugi|mati|hancur|rusak|susah|sulit|sakit|sedih|bangkrut|kalah|jatuh|masalah|krisis|bahaya|jangan|tidak|bukan|tanpa|kehilangan|fail\w*|wrong|fear|lose|lost|dead|broken|hard|pain|never|no|not|without)\b/i;
 export function autoPlan(U, T, video) {
-  const stop = new Set('yang dan di ke dari itu ini adalah untuk dengan pada juga ada akan jadi saya kita kamu anda dia mereka karena kalau atau tapi tidak sudah bisa lebih the a and of to in is it that you we'.split(' '));
-  const val = u => { const w = u.w.map(x => clean(x.w)); return w.filter(x => x.length > 4 && !stop.has(x)).length / Math.max(1.2, u.b - u.a) + (/[?!]$/.test(utext(u)) ? .6 : 0); };
-  const tot = U.reduce((s, u) => s + u.b - u.a, 0); let a = 0, z = U.length - 1;
-  if (tot > T) { let best = -1; for (let i = 0; i < U.length; i++) { if (i && !/[.?!]$/.test(utext(U[i - 1]))) continue; let d = 0, v = 0, j = i; for (; j < U.length && d + U[j].b - U[j].a <= T * 1.03; j++) { d += U[j].b - U[j].a; v += val(U[j]); } if (d > T * .8 && v / d > best) { best = v / d; a = i; z = j - 1; } } }
-  const L = video ? ['orang', 'foto', 'kata', 'orang', 'penuh', 'kata'] : ['kata'], F = ['tegas', 'getar', 'tegas', 'potong', 'tegas', 'tumpuk'];
-  return U.slice(a, z + 1).map((u, n) => { let b = ''; u.w.forEach(w => { const c = clean(w.w); if (!stop.has(c) && c.length > b.length) b = c; }); return { u: u.i, kunci: b, lay: L[n % L.length], bg: BG[(n * 2 + (n / 3 | 0)) % 3], fx: F[n % F.length], nilai: 3 }; });
+  const N = U.map(u => u.w.map(x => clean(x.w)).filter(w => w.length > 2 && !SEPI.has(w))), dasar = w => { let b = w; for (const a of akar(w)) if (a.length > 3 && a.length < b.length) b = a; return b; }, F = new Map(); N.forEach(L => new Set(L.map(dasar)).forEach(w => F.set(w, (F.get(w) || 0) + 1)));
+  /* kalimat: sampai tanda baca akhir, atau jeda panjang bila transkripnya tanpa tanda baca */
+  const titik = U.filter(u => /[.?!…]$/.test(utext(u))).length > U.length / 9, K = []; let c = []; U.forEach((u, i) => { c.push(i); const n = U[i + 1]; if (!n || (titik ? /[.?!…]$/.test(utext(u)) || c.length > 7 : n.a - u.b > .45 || c.length > 3)) { K.push(c); c = []; } });
+  const S = K.map(L => { const t = L.map(i => utext(U[i])).join(' '), W = [...new Set(L.flatMap(i => N[i].map(dasar)))], d = L.reduce((s, i) => s + U[i].b - U[i].a, 0); let v = W.reduce((s, w) => s + Math.log(1 + Math.min(12, F.get(w) || 1)), 0) / Math.sqrt(W.length + 2); if (AWAL.test(t)) v += .5; if (/\?$/.test(t)) v += .35; if (/\d/.test(t)) v += .3; if (TEGAS.test(t)) v += .45; if (BASA.test(t)) v -= 2.5; if (W.length < 2) v -= .15; return { L, t, d, v, hook: (AWAL.test(t) || /\?$/.test(t) || TEGAS.test(t) ? .5 : 0) - (SAMBUNG.test(t) ? .6 : 0) - (BASA.test(t) ? 2 : 0) }; });
+  const tot = S.reduce((s, x) => s + x.d, 0); let best = null;
+  if (tot <= T * 1.04) best = { I: S.map((_, i) => i) };
+  else for (let a = 0; a < S.length; a++) {
+    /* jendela berurutan sedikit lebih panjang dari targetnya, lalu kalimat terlemah di tengah dibuang supaya padat */
+    const I = []; let d = 0; for (let j = a; j < S.length && d < T * 1.35; j++) { if (d + S[j].d > T * 1.5) break; I.push(j); d += S[j].d; } if (!I.length) continue;
+    while (d > T * 1.03 && I.length > 1) { let k = I.length - 1, lo = S[I[k]].v / 1 + (I.length > 2 ? .1 : 0); for (let q = 1; q < I.length - 1; q++) { const x = S[I[q]].v + (SAMBUNG.test(S[I[q + 1]].t) ? .9 : 0); if (x < lo) { lo = x; k = q; } } d -= S[I[k]].d; I.splice(k, 1); }
+    if (d < T * .7 && a) continue; const v = I.reduce((s, i) => s + S[i].v * S[i].d, 0) / d + S[a].hook + (a ? 0 : .1) - Math.abs(1 - d / T) * .8; if (!best || v > best.v) best = { v, I };
+  }
+  const pick = best.I.flatMap(i => S[i].L.map(u => ({ u, v: S[i].v }))), used = new Set(), P = [];
+  /* gambar: kecocokan terkuat dulu, tidak berulang, tidak lebih dari dua berturut-turut */
+  const cap = Math.max(1, Math.round(pick.length * (video ? .3 : .55))), can = pick.flatMap(({ u }, n) => cocok(U[u].w.map(x => x.w)).slice(0, 3).map(q => ({ ...q, n, s: q.nilai + (U[u].b - U[u].a > 1 ? .3 : -.8) }))).filter(q => q.s >= 1.1).sort((a, b) => b.s - a.s), G = new Map();
+  for (const q of can) { if (G.size >= cap) break; if (G.has(q.n) || used.has(q.nama)) continue; if (G.has(q.n - 1) && (G.has(q.n - 2) || G.has(q.n + 1)) || G.has(q.n + 1) && G.has(q.n + 2)) continue; G.set(q.n, q); used.add(q.nama); }
+  const L = ['orang', 'foto', 'orang', 'penuh', 'orang', 'kata'], top = [...pick].sort((a, b) => b.v - a.v)[0]; let was = ['', ''], tegas = 0;
+  pick.forEach(({ u, v }, n) => {
+    const t = utext(U[u]), W = U[u].w, g = G.get(n); let kunci = ''; if (g) kunci = W[g.i].w; else { let b = -1; W.forEach(x => { const c = clean(x.w), q = SEPI.has(c) || c.length < 3 ? 0 : Math.min(9, c.length) / 9 + Math.log(1 + (F.get(dasar(c)) || 1)) * .5; if (q > b) { b = q; kunci = x.w; } }); }
+    let bg = BURUK.test(t) ? 'gelap' : top.u === u ? 'aksen' : n % 5 === 3 ? 'aksen' : 'terang'; if (bg === was[0] && bg === was[1]) bg = bg === 'terang' ? 'gelap' : 'terang'; was = [bg, was[0]];
+    const fx = /\b(salah|coret\w*|dicoret|bukan|keliru|wrong|not)\b/i.test(t) ? 'coret' : /\b(gagal|putus|patah|potong|hancur|retak|pecah|berhenti|fail\w*|break|broken|cut|stop)\b/i.test(t) ? 'potong' : /\b(ribuan|ratusan|jutaan|miliar\w*|berkali-kali|berulang|semua|setiap|banyak|terus|thousands?|millions?|every|again|many)\b/i.test(t) ? 'tumpuk' : /!|\b(kuat|keras|cepat|ledak\w*|besar|sekarang|jangan|strong|fast|now|big|never)\b/i.test(t) ? 'getar' : ++tegas % 4 ? 'tegas' : 'getar';
+    P.push({ u: U[u].i, kunci, lay: g ? 'gambar' : video ? L[n % L.length] : 'kata', bg, fx, nilai: Math.max(1, Math.min(5, Math.round(2.4 + v))), gambar: g ? label(g.nama) : '', art: g ? 'p:' + g.nama : null });
+  });
+  if (video && P.length) { if (P[0].lay !== 'gambar') P[0].lay = 'orang'; if (P.at(-1).lay !== 'gambar') P.at(-1).lay = 'orang'; }
+  const pop = [...F].filter(([w]) => w.length > 3 && pick.some(({ u }) => N[u].some(x => dasar(x) === w))).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0]; const muka = pop ? U.flatMap(u => u.w.map(x => clean(x.w))).filter(w => w && !SEPI.has(w) && dasar(w) === pop[0]).sort((a, b) => a.length - b.length)[0] || pop[0] : ''; P.judul = muka ? muka[0].toUpperCase() + muka.slice(1) : '';
+  return P;
 }
 
 /* ---------- gambar SVG ---------- */

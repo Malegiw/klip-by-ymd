@@ -175,7 +175,7 @@ function toned(art, th) { if (th.foto !== 'sepia' || !art.url || /^data:image\/s
 export function sceneLay(sc, hasV, hasArt) { let l = sc.lay; if ((l === 'orang' || l === 'foto' || l === 'penuh') && !hasV) l = hasArt ? 'gambar' : 'kata'; if (l === 'gambar' && !hasArt) l = hasV ? 'foto' : 'kata'; return l; }
 export const boxOf = l => l === 'kata' ? { x: 72, y: 300, w: 936, h: 1290, S: 150, K: 460, va: 'mid' } : l === 'penuh' ? { x: 72, y: 1050, w: 936, h: 640, S: 112, K: 330, va: 'bot' } : { x: 66, y: 196, w: 948, h: l === 'foto' ? 470 : 500, S: 112, K: 330, va: 'top' };
 export function drawScene(x, P, idx, t, src, arts, o = {}) {
-  const sc = P.scenes[idx], tid = P.theme, th = THEMES[tid], hasV = !!(src && src.img), art = sc.art && arts.get(sc.art), l = sceneLay(sc, hasV, !!art), dur = sc.b - sc.a, pal = palette(th, sc, idx, P.accent);
+  const sc = P.scenes[idx], tid = P.theme, th = THEMES[tid], hasV = !!(src && src.img), art = sc.art && (arts.get(sc.art + '@' + sc.bg) || arts.get(sc.art)), l = sceneLay(sc, hasV, !!art), dur = sc.b - sc.a, pal = palette(th, sc, idx, P.accent);
   const bgk = l === 'penuh' ? 'gelap' : sc.bg, on = i => (sc.words[i].a - sc.a) - .04, k0 = cl(sc.key?.[0] ?? sc.words.length - 1, 0, sc.words.length - 1), tk = on(k0);
   if (l === 'penuh') { pal.bg = th.bg.gelap.bg; pal.ink = '#ffffff'; pal.accent = P.accent || th.accent; }
   x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(backdrop(tid, bgk, pal.bg, pal.ink), 0, 0, W, H);
@@ -204,7 +204,7 @@ export function drawScene(x, P, idx, t, src, arts, o = {}) {
   }
   if (l === 'penuh') { const z = 1 + .06 * pr(t, 0, dur), c0 = cropFor(src, src.box, W, H, 1.7), cw = c0.w / z, ch = c0.h / z; x.drawImage(footage('ft', src.img, { x: c0.x + (c0.w - cw) / 2, y: c0.y + (c0.h - ch) / 2, w: cw, h: ch }, 810, 1440, th, .9), 0, 0, W, H); fade(x, '#000000', 820, H, .92); }
   if (l === 'gambar') {
-    const top = Math.max(L.bot + 20, 560), cy = (top + 1800) / 2, mh = 1800 - top, r = art.w / art.h, s = Math.min(930 / art.w, mh / art.h), q = ez(pr(t, tk - .55, tk + .05), 3), fl = Math.sin(t * 1.4) * 6, z = 1 + .02 * t, w = art.w * s * z, h = art.h * s * z;
+    const top = Math.max(L.bot + 20, 560), cy = (top + 1800) / 2, mh = 1800 - top, r = art.w / art.h, s = Math.min(930 / art.w, mh / art.h), tg = Math.min(tk, .55) /* gambar masuk di awal adegan, tidak menunggu kata kunci */, q = ez(pr(t, tg - .55, tg + .05), 3), fl = Math.sin(t * 1.4) * 6, z = 1 + .02 * t, w = art.w * s * z, h = art.h * s * z;
     if ((tid === 'kertas') && bgk === 'terang') disc(x, 540, cy + 10, Math.min(430, mh * .46) * (.9 + .1 * ent), pal.accent);
     hit.vis = { cx: 540, cy, w: art.w * s, h: art.h * s }; if (klip) paper(x, 540, cy + 24 + 120 * (1 - ent), 800, Math.min(mh * .82, 940), idx % 7 + 1, bgk === 'aksen' ? '#ffb673' : pal.accent, th.rim, (idx % 2 ? 1 : -1) * .022);
     mv(sc.m, 540, cy); x.save(); x.translate(540, cy + fl + 260 * (1 - q)); x.rotate((1 - q) * .10 + Math.sin(t * .9 + idx) * .008); x.globalAlpha *= eo(q * 1.6); x.drawImage(toned(art, th), -w / 2, -h / 2, w, h); x.restore();

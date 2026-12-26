@@ -1,11 +1,14 @@
 # Klip by YMD
 
-Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkrip atau pilih file video, pilih tema dan durasi, lalu Claude memilih momennya dan klipnya tersusun jadi tipografi bergerak yang bisa diedit. Hasilnya diunduh sebagai MP4.
+Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkrip atau pilih file video, pilih tema dan durasi, lalu tekan Buat klip. Momen dan gambarnya dipilih otomatis di perangkat, tersusun jadi tipografi bergerak yang bisa diedit, dan hasilnya disimpan sebagai MP4.
 
 ## Fitur
 
 - **Sumber**: link YouTube (untuk judul dan kredit), transkrip tempelan atau file SRT/VTT, dan file video atau audio dari perangkat.
 - **Durasi**: 30, 45, 60, 90 atau 300 detik.
+- **Otomatis**: momen, kata kunci, latar dan efek dipilih di perangkat dari transkripnya, tanpa kunci API dan tanpa mengirim apa pun.
+- **106 gambar bawaan**: digambar oleh Claude, dicocokkan dengan kata yang diucapkan (Indonesia dan Inggris), dan warnanya mengikuti tema. Bisa dicari dan diganti per adegan.
+- **Bisa dipasang**: di iPhone dan iPad lewat Safari, Bagikan, Tambah ke Layar Utama. Setelah dibuka sekali, app jalan tanpa internet.
 - **Tema**: beberapa gaya kertas, tipografi dan kliping, bisa diganti kapan saja.
 - **Model Claude**: Opus, Sonnet, Haiku atau Fable, dipakai untuk memilih momen dan menggambar. Di GitHub Pages, modelnya dipilih di chat Claude.
 - **Editor**: teks, urutan, potongan, warna, gerak, gambar, musik dan efek suara, dengan urungkan dan ulangi.
@@ -23,8 +26,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 
 Yang berbeda di GitHub Pages:
 
-- **Claude** dipakai lewat chat dengan langganan kamu, tanpa kunci API. Tekan Buat klip, lalu Salin dan buka Claude, tempel dan kirim. Setelah Claude selesai, salin blok kodenya dan tempel di app. Satu jawaban berisi pilihan momen dan gambarnya. Permintaan tersimpan di perangkat, jadi halaman boleh ditutup.
-- Situs di luar Claude tidak bisa memakai langganan secara langsung, jadi langkah salin dan tempel dilakukan pemakai. Kunci API Claude dari console.anthropic.com boleh diisi kalau ingin otomatis penuh, dan dibayar terpisah.
+- **Pemilih momen dan gambar** bawaannya Otomatis. Pilihan Claude tetap ada: lewat chat dengan langganan sendiri (salin permintaan, tempel jawaban), atau dengan kunci API Claude yang dibayar terpisah.
 - **ElevenLabs** memakai kunci API sendiri dengan izin Text to Speech dan Voices (Read). Pilih suara, tekan Buat narasi, dan klip langsung mengikuti suaranya. Di Claude, langkah ini belum bisa otomatis karena halamannya tidak boleh menghubungi situs lain, jadi file narasinya dipasang lewat tombol pilih file.
 - Kunci disimpan di browser itu saja dan hanya dikirim ke api.anthropic.com atau api.elevenlabs.io. Jangan dipakai di komputer bersama.
 
@@ -35,12 +37,14 @@ Video YouTube tidak bisa diambil langsung dari link, karena YouTube tidak mengiz
 ```
 index.html, app.js            tampilan, studio dan editor
 engine.js, konsol.js          gambar klip, tema, gerak, dan lini masa
-ai.js, kunci.js               pilihan momen oleh Claude, kunci API dan ElevenLabs
+ai.js, kunci.js               pemilih momen (otomatis dan Claude), kunci API dan ElevenLabs
+gambar.js                     106 gambar bawaan dan pencocokan kata
 media.js, ml-worker.js        baca file, transkripsi, potong orang, ekspor MP4
 store.js, contoh.js, contoh/  penyimpanan proyek dan dua proyek contoh
 lib/, model/, font/           pustaka, model dan huruf pihak ketiga
 scripts/check.mjs             cek sebelum deploy
-scripts/site.mjs              menyiapkan isi situs untuk GitHub Pages
+pasang.js, ikon/              pemasangan ke Layar Utama, hanya di GitHub Pages
+scripts/site.mjs              menyiapkan isi situs: manifest, service worker, aturan keamanan
 .github/workflows/deploy.yml  cek lalu deploy ke GitHub Pages setiap push ke main
 CLAUDE.md                     aturan kerja untuk Claude
 THIRD_PARTY.md, licenses/     lisensi pihak ketiga

@@ -26,6 +26,7 @@ Semuanya SIL Open Font License 1.1, subset Latin dari Fontsource, tidak diubah: 
 ## Contoh (`contoh/`)
 
 - `kokoh.mp3` dan gambar `*.webp`: buatan sendiri, naskah sendiri, suara sintetis.
+- `gambar.js` dan `ikon/`: dibuat untuk app ini, bukan dari pihak lain.
 - `bulan.json` dan `bulan.mp3`: potongan pidato Presiden John F. Kennedy di Rice University, 12 September 1962. Pidato resmi pemerintah Amerika Serikat, domain publik. Gambar dan musiknya buatan sendiri.
 
 ## Teks lisensi ONNX Runtime
