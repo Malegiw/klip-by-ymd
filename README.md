@@ -14,6 +14,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Model Claude**: Opus, Sonnet, Haiku atau Fable, dipakai untuk memilih momen dan menggambar.
 - **Foto internet**: nama yang disebut di naskah dicarikan fotonya otomatis, atau dicari manual per adegan. Sumbernya Wikimedia Commons, dengan Openverse sebagai cadangan pencarian manual, hanya CC0, domain publik, dan CC BY. Nama pembuat dan lisensinya tampil di foto, dan daftarnya siap disalin saat ekspor. Pencarian Google berlisensi Creative Commons dibuka di tab baru, lalu gambarnya diunggah beserta kreditnya.
 - **Editor**: teks, urutan, potongan, warna, gerak, gambar, musik dan efek suara, dengan urungkan dan ulangi.
+- **Warna foto**: warna asli atau ikut tema, per adegan atau sekaligus semua.
 - **Animasi kertas**: stop motion, lipat, remas, atau sobek untuk seluruh klip, lengkap dengan suara gemerisiknya.
 - **Musik**: bawaan aplikasi, lagu sendiri (MP3, M4A, WAV), atau dibuat ElevenLabs mengikuti alur cerita. Volume musik, suara, dan efek diatur terpisah, dan musik mengecil sendiri saat ada suara.
 - **Narasi**: pasang file suara, atau buat langsung dari akun ElevenLabs. Kata di layar mengikuti waktu suaranya.
