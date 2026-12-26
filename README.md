@@ -7,7 +7,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Sumber**: link YouTube (untuk judul dan kredit), transkrip tempelan atau file SRT/VTT, dan file video atau audio dari perangkat.
 - **Durasi**: 30, 45, 60, 90 atau 300 detik.
 - **Otomatis**: momen, kata kunci, latar dan efek dipilih di perangkat dari transkripnya, tanpa kunci API dan tanpa mengirim apa pun.
-- **106 gambar bawaan**: digambar oleh Claude, dicocokkan dengan kata yang diucapkan (Indonesia dan Inggris), dan warnanya mengikuti tema. Bisa dicari dan diganti per adegan.
+- **115 gambar bawaan**: digambar oleh Claude, dicocokkan dengan kata yang diucapkan (Indonesia dan Inggris), dan warnanya mengikuti tema. Bisa dicari dan diganti per adegan.
 - **Copyright**: tulisan "© 2026 by YMD" di setiap video, bisa diganti atau disembunyikan di Teks, dan pilihannya diingat.
 - **Bisa dipasang**: di iPhone dan iPad lewat Safari, Bagikan, Tambah ke Layar Utama. Setelah dibuka sekali, app jalan tanpa internet.
 - **Tema**: beberapa gaya kertas, tipografi dan kliping, bisa diganti kapan saja.
@@ -41,7 +41,7 @@ Video YouTube tidak bisa diambil langsung dari link, karena YouTube tidak mengiz
 index.html, app.js            tampilan, studio dan editor
 engine.js, konsol.js          gambar klip, tema, gerak, dan lini masa
 ai.js, kunci.js               pemilih momen (otomatis dan Claude), kunci API dan ElevenLabs
-gambar.js                     106 gambar bawaan dan pencocokan kata
+gambar.js                     115 gambar bawaan dan pencocokan kata
 media.js, ml-worker.js        baca file, transkripsi, potong orang, ekspor MP4
 store.js, contoh.js, contoh/  penyimpanan proyek dan dua proyek contoh
 lib/, model/, font/           pustaka, model dan huruf pihak ketiga
