@@ -7,7 +7,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Sumber**: link YouTube (untuk judul dan kredit), transkrip tempelan atau file SRT/VTT, dan file video atau audio dari perangkat.
 - **Durasi**: 30, 45, 60, 90 atau 300 detik.
 - **Tema**: beberapa gaya kertas, tipografi dan kliping, bisa diganti kapan saja.
-- **Model Claude**: Opus, Sonnet, Haiku atau Fable, dipakai untuk memilih momen dan menggambar.
+- **Model Claude**: Opus, Sonnet, Haiku atau Fable, dipakai untuk memilih momen dan menggambar. Di GitHub Pages, modelnya dipilih di chat Claude.
 - **Editor**: teks, urutan, potongan, warna, gerak, gambar, musik dan efek suara, dengan urungkan dan ulangi.
 - **Narasi**: pasang file suara, atau buat langsung dari akun ElevenLabs. Kata di layar mengikuti waktu suaranya.
 - **Transkripsi di perangkat**: suara dibaca Whisper di browser. File video tidak dikirim ke mana pun.
@@ -23,7 +23,8 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 
 Yang berbeda di GitHub Pages:
 
-- **Claude** memakai kunci API sendiri dari console.anthropic.com. Tanpa kunci, momen dipilih otomatis dan tanpa gambar.
+- **Claude** dipakai lewat chat dengan langganan kamu, tanpa kunci API. Tekan Buat klip, lalu Salin dan buka Claude, tempel dan kirim. Setelah Claude selesai, salin blok kodenya dan tempel di app. Satu jawaban berisi pilihan momen dan gambarnya. Permintaan tersimpan di perangkat, jadi halaman boleh ditutup.
+- Situs di luar Claude tidak bisa memakai langganan secara langsung, jadi langkah salin dan tempel dilakukan pemakai. Kunci API Claude dari console.anthropic.com boleh diisi kalau ingin otomatis penuh, dan dibayar terpisah.
 - **ElevenLabs** memakai kunci API sendiri dengan izin Text to Speech dan Voices (Read). Pilih suara, tekan Buat narasi, dan klip langsung mengikuti suaranya. Di Claude, langkah ini belum bisa otomatis karena halamannya tidak boleh menghubungi situs lain, jadi file narasinya dipasang lewat tombol pilih file.
 - Kunci disimpan di browser itu saja dan hanya dikirim ke api.anthropic.com atau api.elevenlabs.io. Jangan dipakai di komputer bersama.
 

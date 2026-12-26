@@ -22,6 +22,11 @@ const { kataDari } = await import(at('kunci.js'));
 const got = JSON.stringify(kataDari({ characters: [...'Aku di  sini.'], character_start_times_seconds: [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1, 1.1, 1.2], character_end_times_seconds: [.1, .2, .3, .4, .5, .6, .7, .8, .9, 1, 1.1, 1.2, 1.3] }));
 if (got !== JSON.stringify([{ w: 'Aku', a: 0, b: .3 }, { w: 'di', a: .4, b: .6 }, { w: 'sini.', a: .8, b: 1.3 }])) gagal('kataDari salah: ' + got);
 
+// jawaban yang ditempel dari chat: utuh dalam blok kode, dan terpotong di tengah
+const { readAnswer } = await import(at('ai.js'));
+const jw = '```json\n{"judul":"Tes","adegan":[{"u":0,"teks":"satu"},{"u":1,"teks":"dua"}],"ilustrasi":[{"u":0,"svg":"<svg></svg>"},{"u":1,"svg":"<svg></svg>"}]}\n```';
+for (const [t, n] of [[jw, 2], [jw.slice(0, jw.lastIndexOf('{"u":1') + 12), 1]]) { const j = readAnswer(t); if (j?.judul !== 'Tes' || j.adegan.length !== 2 || j.ilustrasi.length !== n) gagal('readAnswer salah: ' + JSON.stringify(j)); }
+
 const tp = read('THIRD_PARTY.md');
 for (const need of ['Mediabunny', 'FFmpeg', 'Transformers.js', 'ONNX Runtime', 'Whisper', 'MediaPipe', 'SIL Open Font License']) if (!tp.includes(need)) gagal(`THIRD_PARTY.md kehilangan: ${need}`);
 for (const f of ['MPL-2.0-mediabunny.txt', 'LGPL-2.1-ffmpeg.txt', 'Apache-2.0-transformersjs.txt']) if (!existsSync(at('licenses/' + f))) gagal(`licenses/${f} hilang`);
