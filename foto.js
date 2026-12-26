@@ -46,8 +46,9 @@ export async function cariFoto(q, hal = 1, sig, manual = false, topik = '') {
 export async function ambilFoto(x) {
   let b; for (const u of x.besar) try { const r = await fetch(u); if (r.ok) { b = await createImageBitmap(await r.blob()); break; } } catch {}
   if (!b) throw new Error('Foto ini gagal diunduh. Pilih yang lain.');
-  const k = Math.min(1, 860 / Math.max(b.width, b.height)), w = Math.round(b.width * k), h = Math.round(b.height * k), t = Math.round(Math.max(w, h) * .028), c = document.createElement('canvas'); c.tepi = t; c.width = w + t * 2; c.height = h + t * 2; const g = c.getContext('2d'); g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, t, t, w, h); return c;
+  return cetak(b);
 }
+export function cetak(b) { const k = Math.min(1, 860 / Math.max(b.width, b.height)), w = Math.round(b.width * k), h = Math.round(b.height * k), t = Math.round(Math.max(w, h) * .028), c = document.createElement('canvas'); c.tepi = t; c.width = w + t * 2; c.height = h + t * 2; const g = c.getContext('2d'); g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, t, t, w, h); return c; }
 export const kredit = f => `"${f.judul}" oleh ${f.oleh}, ${f.lis}${f.tautan ? ', ' + f.tautan : ''}`;
 /* pilih otomatis: judul atau tandanya harus benar-benar memuat kata yang dicari, belum dipakai, dan cukup besar.
    Nama depan umum yang berdiri sendiri dilewati, supaya yang terpasang bukan foto orang lain. */

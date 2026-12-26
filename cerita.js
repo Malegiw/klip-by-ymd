@@ -1,27 +1,28 @@
 /* Memilih visual yang menceritakan kalimatnya, bukan sekadar memuat katanya.
    Angka di sini nomor halaman Wikimedia Commons yang sudah dilihat satu per satu; lisensinya tetap diperiksa lagi saat diambil. */
 const MARVEL = [
-  [/\b(deadpool|wolverine|logan)\b/, [151402404, 41412118, 33404098, 49528455]],
-  [/\bspider-?man\b|\bpeter parker\b/, [41112874, 41112800, 41471581, 140609538]],
-  [/\bmagneto\b/, [53281172, 144284970]],
-  [/\b(doctor doom|dr\.? doom|von doom|doom)\b/, [85771084, 98916614, 202798962, 98916611, 98916613, 85771087]],
-  [/\bloki\b/, [41228410, 41553276, 45520126, 45520088]],
-  [/\b(steve rogers|captain america|steve)\b/, [17083840, 45520200]],
-  [/\bthor\b/, [41112817, 33398205]],
-  [/\bcyclops\b/, [41076539, 41112849, 20101951]],
-  [/\bnightcrawler\b/, [28432015, 28431139, 33398616]],
-  [/\bgambit\b/, [42188267, 157136044]],
-  [/\bmystique\b/, [45520014, 22711349]],
-  [/\bbeast\b/, [20101898]],
-  [/\b(x-?men|mutan\w*|mutants?)\b/, [42188414, 33402487, 33836841, 53061788]],
-  [/\b(johnny storm|human torch)\b/, [53281182, 33403750]],
-  [/\b(fantastic four|reed richards|ben grimm)\b/, [52418271, 41722301]],
-  [/\b(black panther|wakanda)\b/, [17084026, 143842894, 143842863]],
-  [/\b(scott lang|ant-?man)\b/, [42167696, 28914439, 41693039]],
-  [/\b(bucky|winter soldier)\b/, [33851538, 72699554]],
-  [/\b(black widow|natasha)\b/, [53054758, 151396984]],
-  [/\b(tony stark|iron man)\b/, [140174562, 52349465]],
-  [/\b(avengers|(semua|para) pahlawan)\b/, [41483482, 42188199, 41228382, 28946107]]
+  [/\b(deadpool|wolverine|logan)\b/, [151402404, 41412118, 33404098, 49528455], 'Deadpool & Wolverine'],
+  [/\bspider-?man\b|\bpeter parker\b/, [41112874, 41112800, 41471581, 140609538], 'Spider-Man'],
+  [/\bmagneto\b/, [53281172, 144284970], 'Magneto'],
+  [/\b(doctor doom|dr\.? doom|von doom|doom)\b/, [85771084, 98916614, 202798962, 98916611, 98916613, 85771087], 'Doctor Doom'],
+  [/\bloki\b/, [41228410, 41553276, 45520126, 45520088], 'Loki'],
+  [/\b(steve rogers|captain america|steve)\b/, [17083840, 45520200], 'Steve Rogers'],
+  [/\bthor\b/, [41112817, 33398205], 'Thor'],
+  [/\bcyclops\b/, [41076539, 41112849, 20101951], 'Cyclops'],
+  [/\bnightcrawler\b/, [28432015, 28431139, 33398616], 'Nightcrawler'],
+  [/\bgambit\b/, [42188267, 157136044], 'Gambit'],
+  [/\bmystique\b/, [45520014, 22711349], 'Mystique'],
+  [/\bbeast\b/, [20101898], 'Beast X-Men'],
+  [/\b(x-?men|mutan\w*|mutants?)\b/, [42188414, 33402487, 33836841, 53061788], 'X-Men'],
+  [/\b(johnny storm|human torch)\b/, [53281182, 33403750], 'Human Torch'],
+  [/\breed richards\b/, [52418271], 'Reed Richards'],
+  [/\b(fantastic four|ben grimm)\b/, [52418271, 41722301], 'Fantastic Four'],
+  [/\b(black panther|wakanda)\b/, [17084026, 143842894, 143842863], 'Black Panther'],
+  [/\b(scott lang|ant-?man)\b/, [42167696, 28914439, 41693039], 'Ant-Man'],
+  [/\b(bucky|winter soldier)\b/, [33851538, 72699554], 'Winter Soldier'],
+  [/\b(black widow|natasha)\b/, [53054758, 151396984], 'Black Widow'],
+  [/\b(tony stark|iron man)\b/, [140174562, 52349465], 'Iron Man'],
+  [/\b(avengers|(semua|para) pahlawan)\b/, [41483482, 42188199, 41228382, 28946107], 'Avengers']
 ];
 /* kejadian dan suasana. [pola, kekuatan, video [[nomor, detik mulai]], foto, kata pencarian, kata yang harus ada di hasilnya, 'angkasa' bila hanya berlaku di cerita antarplanet]
    Kekuatan 3 mengalahkan nama tokoh, karena kejadiannya yang diceritakan. */
@@ -55,9 +56,27 @@ const rata = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '
 export function suasana(teks, topik = '') { const t = rata(teks), n = (t.match(/\b(bumi|planet\w*|semesta|galaksi|angkasa|multisemesta|earth|planets?|universe|multiverse|galaxy|mars|orbit)\b/g) || []).length; return { angkasa: n >= 2 && !/\b(pelabuhan|pelaut|nakhoda|harbou?r|sailor)\b/.test(t), marvel: topik === 'Marvel' && !/\b(mitologi|nordik|viking|norse)\b/.test(t) }; }
 /* semua visual yang mungkin untuk satu kalimat, dari yang paling menceritakan */
 export function bacaCerita(teks, S, kunci = '') {
-  const t = rata(teks), k = rata(kunci), L = []; if (S.marvel) for (const [r, foto] of MARVEL) if (r.test(t)) L.push({ kuat: 2.5 - L.length * .02 - (foto[0] === 41483482 ? .4 : 0), video: [], foto, tokoh: 1 });
+  const t = rata(teks), k = rata(kunci), L = []; if (S.marvel) for (const [r, foto, nama] of MARVEL) if (r.test(t)) L.push({ kuat: 2.5 - L.length * .02 - (foto[0] === 41483482 ? .4 : 0), video: [], foto, tokoh: nama });
   for (const [r, kuat, video, foto, cari, wajib, syarat] of KEJADIAN) if (!(syarat && !S[syarat]) && r.test(t)) L.push({ kuat: kuat + (k && r.test(k) ? .45 : 0), video, foto, cari, wajib: wajib.split(' ') }); return L.sort((a, b) => b.kuat - a.kuat);
 }
+
+/* kata pencarian untuk Pinterest: di sana gaya dan suasana lebih dikenal daripada istilah arsip foto */
+const GAYA_PIN = { 'planet collision artist concept': 'two planets colliding art', 'black hole visualization': 'black hole space art', 'supernova explosion artist': 'world destroyed apocalypse art', 'meteor fireball': 'falling from the sky meteor art', 'spacecraft in orbit': 'small spaceship escape sci-fi art', 'rocket launch': 'rocket launch aesthetic', 'physics laboratory': 'secret laboratory cinematic', explosion: 'explosion cinematic', 'foggy cemetery': 'grief cinematic dark', 'crowd of people': 'crowded city cinematic', 'father and child': 'father and child silhouette', 'family sunset': 'family silhouette sunset', 'lightning strike': 'lightning storm aesthetic', 'big ocean wave': 'giant ocean wave art', 'humanoid robot': 'giant robot army sci-fi art', 'roman arena': 'gladiator arena cinematic', 'giant sequoia tree': 'giant world tree fantasy art', hourglass: 'running out of time hourglass art', 'house fire night': 'burning city cinematic', 'spiral galaxy': 'multiverse galaxy art', 'Earth from space': 'planet earth from space cinematic', 'city night skyline': 'city night cinematic' };
+/* suasana kalimat, supaya hasilnya bukan sekadar potret tokohnya */
+const AKSI = [[/\b(musuh\w*|penjahat\w*|villain)\b/, 'villain'], [/\b(bertarung|pertarungan|menyerbu|perang\w*|bertempur|melawan|fight\w*|battle)\b/, 'battle'], [/\b(berkumpul|bersatu|bersama-sama|assemble)\b/, 'team assemble'], [/\b(meriam\w*|senjata\w*|cannon|weapon)\b/, 'giant sci-fi cannon'], [/\b(harapan|hope)\b/, 'hope light rays'], [/\b(panggilan darurat|sinyal|distress)\b/, 'distress signal'], [/\b(pelukan|memeluk|bertemu lagi|reunion)\b/, 'reunion hug'], [/\b(air mata|menangis|tears|crying)\b/, 'crying'], [/\b(memaafkan|dendam|marah|murka|angry|revenge)\b/, 'angry close up'], [/\b(rencana\w*|merancang|plan)\b/, 'secret plan hologram'], [/\b(berangkat|pergi|menuju|portal)\b/, 'walking into portal'], [/\b(terlambat|kalah|gugur|tewas|meninggal|defeat\w*)\b/, 'sad dramatic'], [/\b(jenius|ilmuwan|genius|scientist)\b/, 'scientist genius'], [/\b(bantuan|menolong|help)\b/, 'dramatic close up'], [/\b(menang|berhasil|selamat|victory)\b/, 'victory']];
+/* sebelum: tokoh terakhir yang disebut di kalimat sebelumnya, untuk kalimat yang hanya berkata "dia" atau "mereka" */
+export function kataPin(teks, S, { judul = '', kunci = '', nama = [], benda = [], sebelum = '' } = {}) {
+  const t = rata(teks), j = judul.replace(/[^\p{L}\p{N}\- ]+/gu, ' ').replace(/\s+/g, ' ').trim(), C = bacaCerita(teks, S, kunci), aksi = AKSI.find(([r]) => r.test(t))?.[1] || '', dgn = n => !j ? n : rata(j).includes(rata(n)) ? j : `${n} ${j}`, L = [], tokoh = [...C.filter(c => c.tokoh).map(c => c.tokoh), ...nama.filter(n => !C.some(c => c.tokoh && (rata(c.tokoh).includes(rata(n)) || rata(n).includes(rata(c.tokoh).split(' ')[0]))))];
+  const kuat = C.filter(c => !c.tokoh && c.kuat > 2.5), lain = C.filter(c => !c.tokoh && c.kuat <= 2.5), pin = c => GAYA_PIN[c.cari] || c.cari; L.push(...kuat.map(pin)); for (const n of tokoh) L.push(...(aksi && n === tokoh[0] ? [`${j && rata(j).includes(rata(n)) ? j : n} ${aksi}`] : []), dgn(n)); if (aksi === 'giant sci-fi cannon') L.unshift('giant sci-fi cannon art'); L.push(...lain.map(pin));
+  if (!tokoh.length) { if (!C.length && sebelum) L.push(aksi ? `${sebelum} ${aksi}` : dgn(sebelum)); if (j && aksi) L.push(`${j} ${aksi}`); } if (tokoh[0]) L.push(tokoh[0] + ' comic art'); if (j) L.push(j + ' cinematic'); for (const b of benda) L.push(b + ' cinematic'); return [...new Set(L)].filter(Boolean).slice(0, 5);
+}
+/* satu pokok pencarian per kalimat, supaya adegan yang membicarakan hal sama dicarikan sekaligus */
+export function pokokPin(teks, S, { judul = '', kunci = '', nama = [], sebelum = '' } = {}) {
+  const j = judul.replace(/[^\p{L}\p{N}\- ]+/gu, ' ').replace(/\s+/g, ' ').trim(), C = bacaCerita(teks, S, kunci), dgn = n => !j ? n : rata(j).includes(rata(n)) ? j : `${n} ${j}`, t = C.find(c => c.tokoh), e = C.find(c => !c.tokoh), pin = c => GAYA_PIN[c.cari] || c.cari;
+  if (e && e.kuat > 2.5 && !(t && e.kuat < 2.9)) return { nama: pin(e), q: pin(e) }; if (t) return { nama: t.tokoh, q: dgn(t.tokoh) }; if (nama[0]) return { nama: nama[0], q: dgn(nama[0]) }; if (/\b(meriam\w*|senjata raksasa)\b/.test(rata(teks))) return { nama: 'giant sci-fi cannon art', q: 'giant sci-fi cannon art' };
+  if (e) return { nama: pin(e), q: pin(e) }; if (sebelum) return { nama: sebelum, q: dgn(sebelum) }; return { nama: j || 'cinematic', q: j ? j + ' cinematic' : 'cinematic' };
+}
+export const tokohDi = (teks, S, nama = []) => bacaCerita(teks, S).find(c => c.tokoh)?.tokoh || nama[0] || '';
 
 /* ---------- naskah berpetunjuk ----------
    Satu baris satu adegan. Di akhir baris boleh ada [foto: kata #nomor], [video: kata #nomor @detik], [gambar: nama], [efek: nama], [teks].
