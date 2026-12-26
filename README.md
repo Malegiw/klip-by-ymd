@@ -10,7 +10,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **106 gambar bawaan**: digambar oleh Claude, dicocokkan dengan kata yang diucapkan (Indonesia dan Inggris), dan warnanya mengikuti tema. Bisa dicari dan diganti per adegan.
 - **Bisa dipasang**: di iPhone dan iPad lewat Safari, Bagikan, Tambah ke Layar Utama. Setelah dibuka sekali, app jalan tanpa internet.
 - **Tema**: beberapa gaya kertas, tipografi dan kliping, bisa diganti kapan saja.
-- **Model Claude**: Opus, Sonnet, Haiku atau Fable, dipakai untuk memilih momen dan menggambar. Di GitHub Pages, modelnya dipilih di chat Claude.
+- **Model Claude**: Opus, Sonnet, Haiku atau Fable, dipakai untuk memilih momen dan menggambar.
 - **Editor**: teks, urutan, potongan, warna, gerak, gambar, musik dan efek suara, dengan urungkan dan ulangi.
 - **Narasi**: pasang file suara, atau buat langsung dari akun ElevenLabs. Kata di layar mengikuti waktu suaranya.
 - **Transkripsi di perangkat**: suara dibaca Whisper di browser. File video tidak dikirim ke mana pun.
@@ -26,8 +26,8 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 
 Yang berbeda di GitHub Pages:
 
-- **Pemilih momen dan gambar** bawaannya Otomatis. Pilihan Claude tetap ada: lewat chat dengan langganan sendiri (salin permintaan, tempel jawaban), atau dengan kunci API Claude yang dibayar terpisah.
-- **ElevenLabs** memakai kunci API sendiri dengan izin Text to Speech dan Voices (Read). Pilih suara, tekan Buat narasi, dan klip langsung mengikuti suaranya. Di Claude, langkah ini belum bisa otomatis karena halamannya tidak boleh menghubungi situs lain, jadi file narasinya dipasang lewat tombol pilih file.
+- **Momen dan gambar** selalu dipilih otomatis di perangkat. Kunci API Claude boleh dipasang bila ingin Claude yang memilih dan menggambar; itu dibayar terpisah dari langganan.
+- **ElevenLabs** memakai kunci API sendiri dengan izin Text to Speech dan Voices (Read). Kunci dipasang sekali di halaman depan, sesudah itu setiap Buat klip langsung bernarasi dan kata di layar mengikuti suaranya.
 - Kunci disimpan di browser itu saja dan hanya dikirim ke api.anthropic.com atau api.elevenlabs.io. Jangan dipakai di komputer bersama.
 
 Video YouTube tidak bisa diambil langsung dari link, karena YouTube tidak mengizinkan halaman web mengunduh isi video. Karena itu app memakai transkrip atau file yang kamu punya.
