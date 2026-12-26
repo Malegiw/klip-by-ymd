@@ -13,13 +13,16 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Tema**: beberapa gaya kertas, tipografi dan kliping, bisa diganti kapan saja.
 - **Model Claude**: Opus, Sonnet, Haiku atau Fable, dipakai untuk memilih momen dan menggambar.
 - **Foto internet**: nama yang disebut di naskah dicarikan fotonya otomatis, atau dicari manual per adegan. Sumbernya Wikimedia Commons, dengan Openverse sebagai cadangan pencarian manual, hanya CC0, domain publik, dan CC BY. Nama pembuat dan lisensinya tampil di foto, dan daftarnya siap disalin saat ekspor. Pencarian Google berlisensi Creative Commons dibuka di tab baru, lalu gambarnya diunggah beserta kreditnya.
+- **Visual mengikuti cerita**: kalimatnya dibaca dulu (dua bumi bertabrakan, satu kapal yang lolos, kehilangan keluarga), baru dicarikan foto atau video yang menceritakannya. Di cerita antarplanet, "kapal" berarti pesawat angkasa, bukan kapal laut.
+- **Cuplikan video**: tiga detik dari video bebas pakai di Wikimedia Commons (NASA, ESO, dan lainnya) atau dari klip milikmu sendiri, tanpa suaranya. Awal potongannya bisa digeser.
+- **Naskah berpetunjuk**: satu baris satu adegan, dengan `[foto: kata #nomor]`, `[video: kata @detik]`, `[gambar: nama]`, `[efek: nama]`, atau `[teks]` di akhir baris, dan `*kata*` untuk yang dibesarkan. Petunjuknya tidak dibacakan dan tidak tampil. Nomor adalah nomor halaman Wikimedia Commons.
 - **Editor**: teks, urutan, potongan, warna, gerak, gambar, musik dan efek suara, dengan urungkan dan ulangi.
 - **Warna foto**: warna asli atau ikut tema, per adegan atau sekaligus semua.
 - **Efek animasi**: api, ledakan, percikan, petir, hujan, salju, asap, dan konfeti beserta suaranya, dipasang otomatis menurut kata atau dipilih per adegan.
 - **Tempo perpindahan**: cepat, sedang, atau santai, dengan jeda sesudah kalimat selesai.
 - **Animasi kertas**: stop motion, lipat, remas, sobek, atau bakar untuk seluruh klip, lengkap dengan suara gemerisiknya.
 - **Musik**: bawaan aplikasi, lagu sendiri (MP3, M4A, WAV), atau dibuat ElevenLabs mengikuti alur cerita. Volume musik, suara, dan efek diatur terpisah, dan musik mengecil sendiri saat ada suara.
-- **Narasi**: pasang file suara, atau buat langsung dari akun ElevenLabs. Kata di layar mengikuti waktu suaranya.
+- **Narasi**: pasang file suara, atau buat langsung dari akun ElevenLabs. Kata di layar mengikuti waktu suaranya. Suara kloningan milikmu sendiri tampil paling atas dan langsung dipakai.
 - **Transkripsi di perangkat**: suara dibaca Whisper di browser. File video tidak dikirim ke mana pun.
 - **Ekspor MP4**: 720×1280 atau 1080×1920, H.264 dan AAC.
 

@@ -22,7 +22,11 @@ Pemilik repo: Yan, akun GitHub `Malegiw`.
 - Tempo: `timeline(P)` memberi `d` (lama tampil) dan `v` (bagian bersuara). Jeda hanya ada di `d`, jadi suara selalu dipotong dengan `v`. Klip dari video tidak diberi jeda.
 - Efek: `efek.js`, semua dihitung dari waktu adegan tanpa `Math.random` supaya pratinjau sama dengan ekspor. Kilatan layar paling banyak dua kali per adegan demi keamanan mata.
 - Animasi kertas: `P.kertas` (`KERTAS` di engine.js). Waktu adegan dibulatkan ke 12 gambar per detik, jadi semua gerak baru harus dihitung dari `t`, bukan dari penghitung bingkai.
-- Foto: `foto.js` mencari dan menyaring, `isiFoto` (app.js) mengisi otomatis menurut mode Bawaan, Campur, atau Foto. Judul atau tanda foto wajib memuat kata yang dicari. Pembuat foto CC BY selalu ikut di kredit. Jangan menggambar tokoh berhak cipta di `gambar.js`.
+- Foto: `foto.js` mencari dan menyaring, `isiFoto` (app.js) mengisi otomatis menurut mode Bawaan, Campur, atau Foto dan video. Judul atau tanda foto wajib memuat kata yang dicari. Pembuat foto CC BY selalu ikut di kredit. Jangan menggambar tokoh berhak cipta di `gambar.js`.
+- Visual cerita: `cerita.js` berisi pola kejadian dan tokoh dengan nomor halaman Commons yang sudah dilihat satu per satu. Jangan menambah nomor tanpa melihat fotonya dulu, jangan memakai foto aktor, dan lisensinya tetap disaring saat diambil. `suasana` menentukan arti kata yang ganda.
+- Cuplikan video: `cuplik.js` mengubah tiga detik video menjadi satu lembar 36 bingkai (`P.arts[id].vid`), jadi pratinjau dan ekspor sama persis. Potongan film dan trailer tidak dicari otomatis karena berhak cipta; pemakai mengunggah klipnya sendiri.
+- Naskah berpetunjuk dibaca `pecahNaskah` (cerita.js) dan `naskah` (ai.js). Petunjuknya disimpan di `scene.minta`. Naskah tanpa jam tidak dipotong selama tidak lebih dari 1,35 kali target.
+- Suara: `suara()` menandai suara milik pemakai (`milik`). ID suara tidak boleh ditulis di kode.
 - Gambar tidak ikut disalin ke riwayat urungkan (`slim`), jadi isi `P.arts` hanya boleh bertambah.
 - Kunci API pemakai hanya disimpan di browser dan hanya dikirim ke api.anthropic.com atau api.elevenlabs.io. Daftar alamat yang diizinkan ada di `scripts/site.mjs`.
 - Yan tidak mau alur salin-tempel ke chat Claude. Jangan dihidupkan lagi. Jangan juga menambah login akun Claude atau token langganan ke app ini, karena Anthropic tidak mengizinkannya.

@@ -181,8 +181,14 @@ function toned(art, th) {
   x.globalCompositeOperation = 'destination-in'; x.drawImage(art.img, 0, 0, c.width, c.height); return art.ton[kk] = c;
 }
 
+/* cuplikan video di adegan: satu bingkai dari lembarnya, bolak-balik supaya tidak putus kalau adegannya lebih panjang, lalu diberi tepi putih seperti foto cetak */
+const bingC = new Map(); function bingkai(a, t, th) {
+  const v = a.vid, u = Math.floor(Math.max(0, t) * v.fps + .001) % (2 * v.n - 2), i = u < v.n ? u : 2 * v.n - 2 - u; a.no ||= ++bingN; const kk = [a.no, i, th.foto, th.ikut || '', th.duo || ''].join('|'); let r = bingC.get(kk); if (r) return r;
+  const c = mk(v.w, v.h); c.getContext('2d').drawImage(a.img, i % v.kol * v.w, Math.floor(i / v.kol) * v.h, v.w, v.h, 0, 0, v.w, v.h); const f = toned({ img: c, w: v.w, h: v.h, url: 'v' }, th), p = Math.round(Math.max(v.w, v.h) * .028), o = mk(v.w + p * 2, v.h + p * 2), x = o.getContext('2d'); x.fillStyle = '#fbf8f1'; x.fillRect(0, 0, o.width, o.height); x.drawImage(f, p, p, v.w, v.h);
+  r = { img: o, w: o.width, h: o.height, url: '' }; bingC.set(kk, r); if (bingC.size > 28) bingC.delete(bingC.keys().next().value); return r;
+} let bingN = 0;
 /* kredit yang ditempel di gambar: tulisan pemakai kalau ada, selain itu nama pembuat dan lisensinya */
-export function kreditGambar(P, k) { const a = P.arts?.[k], m = P.kred?.[k] ?? P.kred?.[a?.dari]; if (m !== undefined) return m.trim().slice(0, 70); const f = a?.foto; if (!f) return ''; const o = f.oleh === 'tidak diketahui' ? '' : f.oleh.length > 34 ? f.oleh.slice(0, 32).trim() + '...' : f.oleh; return 'Foto: ' + [o, f.lis].filter(Boolean).join(', '); }
+export function kreditGambar(P, k) { const a = P.arts?.[k], m = P.kred?.[k] ?? P.kred?.[a?.dari]; if (m !== undefined) return m.trim().slice(0, 70); const f = a?.foto; if (!f) return ''; const o = f.oleh === 'tidak diketahui' ? '' : f.oleh.length > 34 ? f.oleh.slice(0, 32).trim() + '...' : f.oleh; return (a.vid ? 'Video: ' : 'Foto: ') + [o, f.lis].filter(Boolean).join(', '); }
 function labelKredit(x, s, w, h, a) { if (!s || a <= 0) return; x.save(); x.globalAlpha *= a; x.font = fstr(['Schibsted Grotesk', 500], 25); x.textBaseline = 'middle'; x.textAlign = 'left'; const mw = Math.max(260, w - 44), tw = Math.min(mw - 28, x.measureText(s).width), bx = -Math.max(w, tw + 28) / 2 + (w > tw + 72 ? 22 : 0), by = h / 2 - 64; x.fillStyle = 'rgba(12,10,8,.72)'; x.beginPath(); x.roundRect ? x.roundRect(bx, by, tw + 28, 42, 6) : x.rect(bx, by, tw + 28, 42); x.fill(); x.fillStyle = '#ffffff'; x.fillText(s, bx + 14, by + 22, tw); x.restore(); }
 /* ---------- animasi kertas ---------- */
 const KFPS = 12, acak = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };
@@ -212,7 +218,7 @@ const o2C = new WeakMap(); function o2(t) { let c = o2C.get(t); if (c) return c;
 export function sceneLay(sc, hasV, hasArt) { let l = sc.lay; if ((l === 'orang' || l === 'foto' || l === 'penuh') && !hasV) l = hasArt ? 'gambar' : 'kata'; if (l === 'gambar' && !hasArt) l = hasV ? 'foto' : 'kata'; return l; }
 export const boxOf = l => l === 'kata' ? { x: 72, y: 300, w: 936, h: 1290, S: 150, K: 460, va: 'mid' } : l === 'penuh' ? { x: 72, y: 1050, w: 936, h: 640, S: 112, K: 330, va: 'bot' } : { x: 66, y: 196, w: 948, h: l === 'foto' ? 470 : 500, S: 112, K: 330, va: 'top' };
 export function drawScene(x, P, idx, t, src, arts, o = {}) {
-  const sc = P.scenes[idx], tid = P.theme, th = THEMES[tid], thF = temaFoto(P, sc, th), hasV = !!(src && src.img), art = sc.art && (arts.get(sc.art + '@' + sc.bg) || arts.get(sc.art)), l = sceneLay(sc, hasV, !!art), dur = sc.b - sc.a, pal = palette(th, sc, idx, P.accent);
+  const sc = P.scenes[idx], tid = P.theme, th = THEMES[tid], thF = temaFoto(P, sc, th), hasV = !!(src && src.img), art0 = sc.art && (arts.get(sc.art + '@' + sc.bg) || arts.get(sc.art)), art = art0?.vid ? bingkai(art0, t, thF) : art0, l = sceneLay(sc, hasV, !!art), dur = sc.b - sc.a, pal = palette(th, sc, idx, P.accent);
   const bgk = l === 'penuh' ? 'gelap' : sc.bg, on = i => (sc.words[i].a - sc.a) - .04, k0 = cl(sc.key?.[0] ?? sc.words.length - 1, 0, sc.words.length - 1), tk = on(k0);
   if (l === 'penuh') { pal.bg = th.bg.gelap.bg; pal.ink = '#ffffff'; pal.accent = P.accent || th.accent; }
   x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(backdrop(tid, bgk, pal.bg, pal.ink), 0, 0, W, H);
