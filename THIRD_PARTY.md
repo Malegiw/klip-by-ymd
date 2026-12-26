@@ -1,0 +1,55 @@
+# Third-party notices
+
+Kode Klip by YMD ditulis sendiri. File berikut berasal dari pihak lain dan ikut di repo ini dengan lisensinya masing-masing. Teks lisensi lengkap ada di folder [`licenses/`](licenses).
+
+## Pustaka (`lib/`)
+
+| File | Asal | Lisensi | Perubahan |
+| --- | --- | --- | --- |
+| `mediabunny.min.mjs` | [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.66.8, Vanilagy and contributors | MPL-2.0 | tidak ada |
+| `mediabunny-aac-encoder.min.mjs` | [@mediabunny/aac-encoder](https://github.com/Vanilagy/mediabunny) 1.66.8, Vanilagy and contributors | MPL-2.0 | dua alamat `import "mediabunny"` diarahkan ke `./mediabunny.min.mjs` |
+| (di dalam file di atas) | [FFmpeg](https://github.com/FFmpeg/FFmpeg/commit/60a2818f76dcd1fee3155b1791304af104a0fc1b), encoder AAC dalam WebAssembly | LGPL-2.1 atau lebih baru | tidak ada; cara membangun ulang ada di README paket `@mediabunny/aac-encoder` |
+| `transformers.web.min.js` | [Transformers.js](https://github.com/huggingface/transformers.js) 4.3.2, Hugging Face | Apache-2.0 | dibundel ulang supaya memakai ONNX Runtime di folder ini |
+| `ort.wasm.min.mjs`, `ort-wasm-simd-threaded.mjs`, `ort-wasm-simd-threaded.wasm` | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) 1.31.0-dev.20260914-8d85527a0, Microsoft | MIT (teks di bawah) | tidak ada |
+
+## Model (`model/`)
+
+| File | Asal | Lisensi | Perubahan |
+| --- | --- | --- | --- |
+| `enc.onnx`, `dec0.bin`, `dec1.bin`, `tokenizer.json`, file konfigurasi | [Whisper](https://github.com/openai/whisper) base, OpenAI, versi ONNX terkuantisasi dari Xenova/whisper-base | Apache-2.0 | decoder dipecah jadi dua file |
+| `seg.onnx` | [MediaPipe](https://github.com/google-ai-edge/mediapipe) Selfie Segmentation, Google | Apache-2.0 | dikonversi dari TFLite ke ONNX |
+
+## Huruf (`font/`)
+
+Semuanya SIL Open Font License 1.1, subset Latin dari Fontsource, tidak diubah: Anton, Barlow, Geist Mono, IBM Plex Sans Condensed, Inter Tight, Playfair Display, Rubik, Schibsted Grotesk. Hak cipta tiap huruf tertulis di file `licenses/OFL-1.1-*.txt`.
+
+## Contoh (`contoh/`)
+
+- `kokoh.mp3` dan gambar `*.webp`: buatan sendiri, naskah sendiri, suara sintetis.
+- `bulan.json` dan `bulan.mp3`: potongan pidato Presiden John F. Kennedy di Rice University, 12 September 1962. Pidato resmi pemerintah Amerika Serikat, domain publik. Gambar dan musiknya buatan sendiri.
+
+## Teks lisensi ONNX Runtime
+
+```
+MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

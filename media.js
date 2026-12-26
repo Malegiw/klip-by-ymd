@@ -1,0 +1,147 @@
+/* Klip by YMD: baca file, suara, sumber gambar pratinjau, dan ekspor MP4. */
+import { W, H, FPS, Renderer, timeline, locate, sceneLay, mk } from './engine.js';
+let MB; export const mb = async () => MB ||= await import('./lib/mediabunny.min.mjs');
+const SR = 48000;
+
+/* ---------- pekerja ML ---------- */
+export class ML {
+  constructor() { this.n = 0; this.p = new Map(); }
+  start() { if (this.w) return; this.w = new Worker(new URL('ml-worker.js', import.meta.url), { type: 'module' }); this.w.onmessage = e => { const m = e.data; if (m.id) { const h = this.p.get(m.id); this.p.delete(m.id); h && (m.err ? h[1](new Error(m.err)) : h[0](m.ok)); } else this.on && this.on(m); }; this.w.onerror = e => { for (const h of this.p.values()) h[1](new Error(e.message || 'Pekerja berhenti')); this.p.clear(); this.w = null; }; }
+  call(type, data, tr = []) { this.start(); const id = ++this.n; return new Promise((a, b) => { this.p.set(id, [a, b]); this.w.postMessage({ id, type, data }, tr); }); }
+  stop() { this.w && this.w.terminate(); this.w = null; for (const h of this.p.values()) h[1](Object.assign(new Error('dibatalkan'), { cancelled: true })); this.p.clear(); }
+}
+export const segML = new ML(), asrML = new ML();
+
+/* ---------- media ---------- */
+export class Media {
+  static async open(blob) {
+    const m = new Media(); m.blob = blob; m.url = URL.createObjectURL(blob);
+    const B = await mb(); m.input = new B.Input({ source: new B.BlobSource(blob), formats: B.ALL_FORMATS });
+    if (!await m.input.canRead()) throw new Error('Format file ini belum bisa dibaca. Coba MP4, MOV, WebM, MP3, atau WAV.');
+    m.dur = await m.input.computeDuration(); m.vt = await m.input.getPrimaryVideoTrack(); m.at = await m.input.getPrimaryAudioTrack();
+    if (m.vt && !await m.vt.canDecode()) { m.vtBad = true; m.vt = null; }
+    if (m.vt) { m.w = await m.vt.getDisplayWidth(); m.h = await m.vt.getDisplayHeight(); }
+    m.atOk = m.at ? await m.at.canDecode() : false; return m;
+  }
+  /* seluruh suara yang diperlukan sebagai mono 16 kHz */
+  async pcm16(from, to, on, sig) {
+    if (!this.at) throw new Error('File ini tidak punya suara.');
+    to = Math.min(to || this.dur, this.dur); const out = new Float32Array(Math.ceil((to - from) * 16000));
+    if (this.atOk) {
+      const B = await mb(), sink = new B.AudioBufferSink(this.at); let last = 0;
+      for await (const { buffer: b, timestamp: ts } of sink.buffers(from, to)) {
+        if (sig?.aborted) throw Object.assign(new Error('dibatalkan'), { cancelled: true });
+        const n = b.length, ch = b.numberOfChannels, r = b.sampleRate / 16000, L = b.getChannelData(0), R2 = ch > 1 ? b.getChannelData(1) : L; let o = Math.round((ts - from) * 16000);
+        const cnt = Math.floor(n / r); for (let i = 0; i < cnt; i++, o++) { if (o < 0 || o >= out.length) continue; const a = i * r | 0, z = Math.max(a + 1, (i + 1) * r | 0); let s = 0; for (let j = a; j < z && j < n; j++) s += L[j] + R2[j]; out[o] = s / (2 * (z - a)); }
+        if (ts - last > 4) { last = ts; on && on((ts - from) / (to - from)); await 0; }
+      }
+      return out;
+    }
+    const ab = await this.whole(); const oc = new OfflineAudioContext(1, out.length, 16000), s = oc.createBufferSource(); s.buffer = ab; s.connect(oc.destination); s.start(0, from); return (await oc.startRendering()).getChannelData(0);
+  }
+  async whole() { return this.ab ||= await new (window.AudioContext || window.webkitAudioContext)().decodeAudioData(await this.blob.arrayBuffer()); }
+  /* satu bingkai tepat waktu lewat WebCodecs */
+  async frame(t, w) { if (!this.vt) return null; w = Math.min(w, this.w); const B = await mb(), S = this.sinks ||= {}, s = S[w] ||= new B.CanvasSink(this.vt, { width: w, height: Math.round(w * this.h / this.w), fit: 'fill' }); return (await s.getCanvas(Math.max(0, t)))?.canvas || null; }
+  dispose() { try { URL.revokeObjectURL(this.url); this.input.dispose(); } catch {} }
+}
+
+/* ---------- campuran suara ---------- */
+const nb = (oc, d) => { const b = oc.createBuffer(1, d * SR, SR), x = b.getChannelData(0); let s = 1234567; for (let i = 0; i < x.length; i++) { s = Math.imul(s, 1103515245) + 12345 | 0; x[i] = (s >>> 16 & 32767) / 16384 - 1; } return b; };
+export async function mixAudio(P, media, sig) {
+  const TL = timeline(P), oc = new OfflineAudioContext(2, Math.max(1, Math.ceil(TL.total * SR)), SR), S = P.snd || {}, master = oc.createDynamicsCompressor(); master.threshold.value = -9; master.ratio.value = 5; master.attack.value = .004; master.release.value = .16; master.connect(oc.destination);
+  const vo = oc.createGain(); vo.gain.value = S.voice ?? 1; vo.connect(master);
+  if (media && media.at && (S.voice ?? 1) > 0) {
+    const B = await mb(), sink = media.atOk ? new B.AudioBufferSink(media.at) : null, whole = sink ? null : await media.whole();
+    for (let i = 0; i < P.scenes.length; i++) {
+      if (sig?.aborted) return null; const sc = P.scenes[i], t0 = TL[i].t0, d = TL[i].d, g = oc.createGain(); g.connect(vo); const f = .012; g.gain.setValueAtTime(0, Math.max(0, t0)); g.gain.linearRampToValueAtTime(1, t0 + f); g.gain.setValueAtTime(1, Math.max(t0 + f, t0 + d - f)); g.gain.linearRampToValueAtTime(0, t0 + d);
+      const same = i && Math.abs(P.scenes[i - 1].b - sc.a) < .005, sameN = i < P.scenes.length - 1 && Math.abs(P.scenes[i + 1].a - sc.b) < .005; if (same) { g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(1, t0); if (!sameN) { g.gain.setValueAtTime(1, t0 + d - f); g.gain.linearRampToValueAtTime(0, t0 + d); } } else if (sameN) { g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + f); }
+      if (whole) { const s = oc.createBufferSource(); s.buffer = whole; s.connect(g); s.start(t0, sc.a, d); continue; }
+      for await (const { buffer, timestamp: ts } of sink.buffers(sc.a, sc.b)) { const s = oc.createBufferSource(); s.buffer = buffer; s.connect(g); const off = Math.max(0, sc.a - ts), at = t0 + Math.max(0, ts - sc.a), len = Math.min(buffer.duration - off, sc.b - Math.max(ts, sc.a)); if (len > 0) s.start(at, off, len); }
+    }
+  }
+  const N = nb(oc, 1.2);
+  if (S.fx !== false && (S.fxv ?? .7) > 0) {
+    const fx = oc.createGain(); fx.gain.value = (S.fxv ?? .7); fx.connect(master);
+    const whoosh = t => { const s = oc.createBufferSource(), f = oc.createBiquadFilter(), g = oc.createGain(); s.buffer = N; f.type = 'bandpass'; f.Q.value = .8; const a = Math.max(0, t - .18); f.frequency.setValueAtTime(400, a); f.frequency.exponentialRampToValueAtTime(3200, a + .2); f.frequency.exponentialRampToValueAtTime(700, a + .42); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.32, a + .19); g.gain.linearRampToValueAtTime(0, a + .43); s.connect(f).connect(g).connect(fx); s.start(a, 0, .45); };
+    const thud = (t, v) => { const o = oc.createOscillator(), g = oc.createGain(); t = Math.max(0, t); o.frequency.setValueAtTime(135, t); o.frequency.exponentialRampToValueAtTime(40, t + .16); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + .42); o.connect(g).connect(fx); o.start(t); o.stop(t + .45); const s = oc.createBufferSource(), f = oc.createBiquadFilter(), h = oc.createGain(); s.buffer = N; f.type = 'bandpass'; f.frequency.value = 1800; h.gain.setValueAtTime(v * .35, t); h.gain.exponentialRampToValueAtTime(.001, t + .06); s.connect(f).connect(h).connect(fx); s.start(t, .3, .08); };
+    const scr = t => { const s = oc.createBufferSource(), f = oc.createBiquadFilter(), g = oc.createGain(); s.buffer = N; f.type = 'bandpass'; f.frequency.value = 1500; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + .02); g.gain.linearRampToValueAtTime(0, t + .26); s.connect(f).connect(g).connect(fx); s.start(t, .1, .3); };
+    P.scenes.forEach((sc, i) => { const t0 = TL[i].t0, k = Math.min(sc.words.length - 1, sc.key?.[0] ?? sc.words.length - 1), tk = t0 + Math.max(0, sc.words[k].a - sc.a); if (i) whoosh(t0 + .10); thud(tk, .55); if (sc.fx === 'potong') thud(tk + .34, .7); if (sc.fx === 'coret') scr(tk + .32); });
+  }
+  if ((S.music ?? 0) > 0) {
+    const m = oc.createGain(); m.gain.value = S.music * .5; m.connect(master); const roots = [38, 34, 41, 36], hz = n => 440 * 2 ** ((n - 69) / 12), bar = 2.4;
+    for (let t = 0, i = 0; t < TL.total; t += bar, i++) { const r = roots[i % 4]; for (const n of [r, r + 7, r + 12, r + 15 + (i % 4 ? 1 : 0)]) for (const dt of [-4, 4]) { const o = oc.createOscillator(), f = oc.createBiquadFilter(), g = oc.createGain(); o.type = 'sawtooth'; o.frequency.value = hz(n); o.detune.value = dt; f.type = 'lowpass'; f.frequency.value = 620; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.045, t + .5); g.gain.linearRampToValueAtTime(0, t + bar + .4); o.connect(f).connect(g).connect(m); o.start(t); o.stop(Math.min(TL.total, t + bar + .4)); }
+      for (let b = 0; b < 4; b++) { const at = t + b * bar / 4; if (at >= TL.total) break; const o = oc.createOscillator(), g = oc.createGain(); o.frequency.value = hz(r - 12 + (b % 2 ? 12 : 0)); g.gain.setValueAtTime(.34, at); g.gain.exponentialRampToValueAtTime(.001, at + .22); o.connect(g).connect(m); o.start(at); o.stop(at + .25); } }
+    m.gain.setValueAtTime(S.music * .5, Math.max(0, TL.total - .8)); m.gain.linearRampToValueAtTime(0, TL.total);
+  }
+  return oc.startRendering();
+}
+
+/* ---------- topeng orang ---------- */
+let segC, segFail = 0;
+export const segOff = () => segFail > 1;
+export async function maskOf(img, w, h) {
+  if (segFail > 1) return { c: null, box: null }; // modelnya tidak bisa dimuat: klip tetap jadi, orangnya tampil utuh dengan latarnya
+  const s = segC ||= mk(256, 256), sx = s.getContext('2d', { willReadFrequently: true }); sx.drawImage(img, 0, 0, 256, 256); const px = sx.getImageData(0, 0, 256, 256).data, a = await segML.call('seg', px.buffer, [px.buffer]).then(r => (segFail = 0, r), e => { segFail++; console.warn('potongan orang', e.message); return null; }); if (!a) return { c: null, box: null };
+  const c = mk(256, 256), x = c.getContext('2d'), d = x.createImageData(256, 256); let x0 = 256, x1 = 0, y0 = 256, n = 0; const col = new Uint16Array(256);
+  for (let i = 0; i < 65536; i++) { d.data[i * 4 + 3] = a[i]; if (a[i] > 150) { const X = i & 255, Y = i >> 8; col[X]++; if (Y < y0 && X > 4 && X < 251) y0 = Y; n++; } }
+  for (let X = 0; X < 256; X++) if (col[X] > 10) { if (X < x0) x0 = X; if (X > x1) x1 = X; }
+  x.putImageData(d, 0, 0); return { c, box: n > 900 && x1 > x0 ? { x0: x0 / 256, x1: x1 / 256, y0: y0 / 256, y1: 1, n } : null };
+}
+/* kotak dihaluskan antarbingkai, tetapi tidak pernah sampai memotong kepala atau bahu */
+const mixBox = (a, b, k) => !a ? b : !b ? a : { x0: Math.min(a.x0 + (b.x0 - a.x0) * k, b.x0 + .03), x1: Math.max(a.x1 + (b.x1 - a.x1) * k, b.x1 - .03), y0: Math.min(a.y0 + (b.y0 - a.y0) * k, b.y0 + .05), y1: 1 };
+
+/* ---------- pratinjau: dua elemen video bergantian supaya potongan mulus ---------- */
+export class Preview {
+  constructor(canvas) { this.r = new Renderer(canvas, canvas.width / W || .5); this.t = 0; this.playing = false; this.boxes = new Map(); this.arts = new Map(); this.onTime = () => {}; }
+  set(P, media) { this.P = P; this.TL = timeline(P); if (media !== this.media) { this.media = media; this.vids?.forEach(v => v.remove()); this.vids = null; this.boxes.clear(); if (media?.vt) { this.vids = [0, 1].map(() => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = media.url; v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none'; document.body.append(v); v.load(); v.play().then(() => v.pause()).catch(() => {}); v.k = -1; return v; }); } } this.t = Math.min(this.t, Math.max(0, this.TL.total - .001)); }
+  need(i) { const P = this.P, s = P.scenes[i]; return this.media?.vt && s && ['orang', 'foto', 'penuh'].includes(sceneLay(s, true, !!(s.art && this.arts.get(s.art)))) || (this.media?.vt && s && sceneLay(s, true, !!(s.art && this.arts.get(s.art))) !== 'gambar' && s.lay !== 'kata'); }
+  vid(i) { if (!this.vids) return null; let v = this.vids.find(v => v.k === i); if (!v) { v = this.vids.find(v => v.k !== this.cur) || this.vids[0]; v.k = i; v.pause(); try { v.currentTime = this.P.scenes[i].a + .001; } catch {} } return v; }
+  async src(i, t, still) {
+    if (!this.need(i)) return null; const want = this.P.scenes[i].a + t, sc = this.P.scenes[i]; let s;
+    if (still || !this.playing) { const c = await this.media.frame(want, 960); if (!c) return null; const k = mk(c.width, c.height); k.getContext('2d').drawImage(c, 0, 0); s = { i, img: k, w: k.width, h: k.height }; }
+    else {
+      const v = this.vid(i); if (!v) return null; this.cur = i;
+      if (v.paused) v.play().catch(() => {}); const df = v.currentTime - want; if (Math.abs(df) > .22) v.currentTime = want + .05; else v.playbackRate = Math.abs(df) > .05 ? (df > 0 ? .92 : 1.08) : 1; const n = i + 1; if (n < this.TL.length && this.TL[i].d - t < 1.1 && this.need(n)) this.vid(n);
+      if (v.readyState < 2) return this.lastSrc?.i === i ? this.lastSrc : null; s = { i, img: v, w: v.videoWidth, h: v.videoHeight };
+    }
+    if (['orang', 'foto', 'penuh'].includes(sc.lay)) {
+      if (sc.lay === 'orang' || !this.boxes.has(sc.id)) { try { const fr = mk(Math.min(960, s.w), Math.min(960, s.w) * s.h / s.w); fr.getContext('2d').drawImage(s.img, 0, 0, fr.width, fr.height); const m = await maskOf(fr); s.img = fr; s.w = fr.width; s.h = fr.height; if (m.box) { s.mask = m.c; const b = this.boxes.get(sc.id); this.boxes.set(sc.id, mixBox(b, m.box, b && !still ? .06 : 1)); } } catch (e) { this.segErr = e; } }
+      s.box = this.boxes.get(sc.id);
+    }
+    return this.lastSrc = s;
+  }
+  async paint(still = true) { if (!this.P?.scenes.length || this.busy) { this.again = this.busy; return; } this.busy = true; try { const i = locate(this.TL, this.t), t = this.t; const s = await this.src(i, t - this.TL[i].t0, still); this.r.draw(this.P, this.TL, t, s, this.arts, still); } finally { this.busy = false; } if (this.again) { this.again = false; this.paint(still); } }
+  seek(t) { this.t = Math.max(0, Math.min(t, this.TL.total - .001)); if (this.playing) { this.stopAudio(); this.startAudio(); } else this.paint(); this.onTime(this.t); }
+  async play(buf) { if (this.playing) return; this.ac ||= new (window.AudioContext || window.webkitAudioContext)(); await this.ac.resume(); this.buf = buf; if (this.t > this.TL.total - .05) this.t = 0; this.playing = true; this.startAudio(); this.loop(); }
+  startAudio() { this.t0 = this.ac.currentTime + .03; this.off = this.t; if (this.buf) { const s = this.node = this.ac.createBufferSource(); s.buffer = this.buf; s.connect(this.ac.destination); s.start(this.t0, this.off); } }
+  stopAudio() { try { this.node && this.node.stop(); } catch {} this.node = null; }
+  swap(buf) { if (this.playing) { this.stopAudio(); this.buf = buf; this.startAudio(); } }
+  async loop() { while (this.playing) { this.t = Math.max(this.off, this.off + this.ac.currentTime - this.t0); if (this.t >= this.TL.total) { this.t = this.TL.total - .001; this.pause(); break; } await this.paint(false); this.onTime(this.t); await new Promise(requestAnimationFrame); } }
+  pause() { this.playing = false; this.stopAudio(); this.vids?.forEach(v => v.pause()); this.onTime(this.t); this.onPause && this.onPause(); setTimeout(() => this.playing || this.paint(), 0); }
+  drop() { this.playing && this.pause(); this.vids?.forEach(v => v.remove()); this.vids = null; }
+}
+
+/* ---------- ekspor ---------- */
+export async function exportMp4(P, media, arts, { height = 1920, on, sig } = {}) {
+  const B = await mb(); const k = height / H, TL = timeline(P), n = Math.max(1, Math.round(TL.total * FPS)), cv = mk(W * k, H * k), R = new Renderer(cv, k), px = cv.width * cv.height;
+  if (!await B.canEncodeVideo('avc', { width: cv.width, height: cv.height })) throw Object.assign(new Error('Browser ini belum bisa menulis video H.264. Coba Safari terbaru di iPhone atau iPad, atau Chrome di komputer.'), { code: 'enc' });
+  on(0, 'Mencampur suara'); const mix = await mixAudio(P, media, sig);
+  if (!await B.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: SR })) { const A = await import('./lib/mediabunny-aac-encoder.min.mjs'); A.registerAacEncoder(); }
+  const out = new B.Output({ format: new B.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new B.BufferTarget() });
+  const vs = new B.CanvasSource(cv, { codec: 'avc', bitrate: Math.round(px * (TL.total > 150 ? 2.5 : 4.4)), keyFrameInterval: 2 }), as = new B.AudioBufferSource({ codec: 'aac', bitrate: 160000 });
+  out.addVideoTrack(vs, { frameRate: FPS }); out.addAudioTrack(as); await out.start(); await as.add(mix); as.close();
+  const uses = P.scenes.map(s => media?.vt && ['orang', 'foto', 'penuh'].includes(sceneLay(s, true, !!(s.art && arts.get(s.art))))), list = []; for (let f = 0; f < n; f++) { const i = locate(TL, f / FPS); if (uses[i]) list.push(P.scenes[i].a + (f / FPS - TL[i].t0)); }
+  let it = null; if (list.length) { const w = Math.min(media.w, media.w > media.h ? 1920 : 1080); it = new B.CanvasSink(media.vt, { width: w, height: Math.round(w * media.h / media.w), fit: 'fill', poolSize: 2 }).canvasesAtTimestamps(list); }
+  const boxes = new Map(), T0 = performance.now(); let keep = null;
+  try {
+    for (let f = 0; f < n; f++) {
+      if (sig?.aborted) throw Object.assign(new Error('dibatalkan'), { cancelled: true });
+      const t = f / FPS, i = locate(TL, t), sc = P.scenes[i]; let src = null;
+      if (uses[i]) { const g = await it.next(); const c = g.value?.canvas || keep; keep = c; if (c) { src = { img: c, w: c.width, h: c.height }; if (sc.lay === 'orang' || !boxes.has(sc.id)) { const m = await maskOf(c); if (m.box) { src.mask = m.c; const b = boxes.get(sc.id); boxes.set(sc.id, mixBox(b, m.box, b ? .06 : 1)); } } src.box = boxes.get(sc.id); } }
+      R.draw(P, TL, t, src, arts, false); await vs.add(t, 1 / FPS);
+      if (f % 6 === 0) { const el = (performance.now() - T0) / 1000; on(f / n, 'Merender', f > 20 ? el / f * (n - f) : null); await new Promise(r => setTimeout(r, 0)); }
+    }
+    on(1, 'Menutup file', 0); vs.close(); await out.finalize();
+  } catch (e) { try { await out.cancel(); } catch {} throw e; }
+  return new Blob([out.target.buffer], { type: 'video/mp4' });
+}
