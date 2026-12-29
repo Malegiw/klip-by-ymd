@@ -9,7 +9,7 @@ const F = {
   cinta: '61706389 61707370 61841288',
   ayah: '58816615 61705230',
   ibu: '61733247',
-  teman: '61836439',
+  teman: '61895781 61836439 61753114',
   peluk: '61707131 61852092 61823804 62252959',
   bantu: '61707730 61879518 61707370',
   sihir: '62071675 61860690 62081345',
@@ -204,7 +204,7 @@ const K = [
   ['pintu', 2.2, /\b(pintu|gerbang|terowongan|jalan keluar|kesempatan|peluang|doors?|gate|tunnel|opportunit\w*)\b/],
   ['rahasia', 2.4, /\b(rahasia\w*|misteri\w*|tersembunyi|bersembunyi|sembunyi|diam-diam|secrets?|myster\w*|hidden|hide)\b/],
   ['gelap', 2.2, /\b(gelap|kegelapan|bayangan|hantu|seram|menakutkan|takut|ketakutan|ngeri|dark\w*|shadow\w*|fear|afraid|scar\w*)\b/],
-  ['berpikir', 2.1, /\b(berpikir|pikir|memikirkan|pikiran|merenung|bingung|ragu|bertanya|mengerti|paham|sadar|menyadari|think\w*|thought\w*|wonder\w*|realiz\w*)\b/],
+  ['berpikir', 2.1, /\b(berpikir|pikir|jenius|pintar|cerdas|kecerdasan|genius|memikirkan|pikiran|merenung|bingung|ragu|bertanya|mengerti|paham|sadar|menyadari|think\w*|thought\w*|wonder\w*|realiz\w*)\b/],
   ['tunggu', 2.1, /\b(menunggu|tunggu|penantian|akhirnya datang|terlambat|wait\w*|late)\b/],
   ['jam', 2.4, /\b(jam|waktu\w*|detik|menit|terlambat|tenggat|deadline|kehabisan waktu|time|hours?|seconds?|clock)\b/],
   ['lama', 2.3, /\b(dulu|dahulu|masa lalu|kenangan|teringat|sejarah|tahun lalu|jadul|kuno|vintage|memor\w*|past|history|years ago)\b/],
@@ -237,7 +237,7 @@ const K = [
   ['teknologi', 2.6, /\b(teknologi|canggih|ai|kecerdasan buatan|virtual|inovasi|technolog\w*|artificial intelligence|innovat\w*)\b/],
   ['robot', 2.8, /\b(robot\w*|android|otomatis|otomasi|automat\w*)\b/],
   ['game', 2.6, /\b(game|gim|permainan|bermain|gam(e|ing)\w*|play\w*)\b/],
-  ['lab', 2.7, /\b(laboratorium|ilmuwan|penelitian|peneliti|eksperimen|percobaan|ilmiah|sains|virus|obat|dokter|rumah sakit|laborator\w*|scien\w*|research\w*|experiment\w*|doctors?|hospital|medicine)\b/],
+  ['lab', 2.7, /\b(laboratorium|ilmuwan|penelitian|peneliti|eksperimen|percobaan|ilmiah|sains|virus|obat|dokter|rumah sakit|laborator\w*|scien\w*|research\w*|experiment\w*|doctors?(?! doom| strange)|hospital|medicine)\b/],
   ['buku', 2.4, /\b(buku|membaca|baca|belajar|pelajaran|ilmu|pengetahuan|cerita|kisah|books?|read\w*|learn\w*|stud(y|ies|ying)|knowledge|stor(y|ies))\b/],
   ['perpustakaan', 2.5, /\b(perpustakaan|sekolah|kuliah|kampus|mahasiswa|siswa|guru|pendidikan|librar\w*|school\w*|universit\w*|students?|teachers?|education)\b/],
   ['tulis', 2.3, /\b(tulis\w*|menulis|catatan|mencatat|surat|naskah|writ\w*|notes?|letters?)\b/],
@@ -287,8 +287,10 @@ export function nadaNaskah(teks, S) { const t = rata(teks), n = r => (t.match(r)
 /* kelompok yang cocok dengan satu kalimat, paling menceritakan di depan. Kata yang dibesarkan di layar lebih didahulukan */
 export function kelompok(teks, kunci = '') { const t = rata(teks), k = rata(kunci), L = []; for (const [n, s, r] of K) { const m = t.match(r); if (m) L.push([n, s + (k && r.test(k) ? .6 : 0) + Math.min(.2, m[0].length * .012)]); } return L.sort((a, b) => b[1] - a[1]); }
 /* daftar visual untuk satu kalimat. geser membuat klip yang berbeda memakai urutan foto yang berbeda */
+/* foto yang ceria tidak dipakai lebih dulu di cerita yang gelap */
+const CERIA = new Set([61836439]);
 export function pilihan(teks, kunci, nada, i, geser = 0) {
-  const L = [], putar = (A, g) => A.length ? [...A.slice(g % A.length), ...A.slice(0, g % A.length)] : [], G = kelompok(teks, kunci); G.slice(0, 5).forEach(([n, s], j) => { for (const [id, at] of putar(V[n] || [], geser)) L.push({ id, at, v: 1, kuat: s - j * .02, k: n }); for (const id of putar(FN[n] || [], geser + (j ? i : 0))) L.push({ id, kuat: s - .01 - j * .02, k: n }); });
+  const L = [], putar = (A, g) => { const B = A.length ? [...A.slice(g % A.length), ...A.slice(0, g % A.length)] : []; return nada === 'gelap' || nada === 'angkasa' ? [...B.filter(x => !CERIA.has(+x)), ...B.filter(x => CERIA.has(+x))] : B; }, G = kelompok(teks, kunci); G.slice(0, 5).forEach(([n, s], j) => { for (const [id, at] of putar(V[n] || [], geser)) L.push({ id, at, v: 1, kuat: s - j * .02, k: n }); for (const id of putar(FN[n] || [], geser + (j ? i : 0))) L.push({ id, kuat: s - .01 - j * .02, k: n }); });
   const U = UMUM[nada] || UMUM.biasa; for (let q = 0; q < U.length; q++) { const n = U[(i + geser + q) % U.length]; for (const id of putar(FN[n], i + geser)) L.push({ id, kuat: .5 - q * .01, k: n, umum: 1 }); } return L;
 }
 export const JUMLAH = { foto: new Set(Object.values(FN).flat()).size, video: Object.values(V).flat().length };

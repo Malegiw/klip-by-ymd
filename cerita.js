@@ -56,7 +56,7 @@ const rata = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '
 export function suasana(teks, topik = '') { const t = rata(teks), n = (t.match(/\b(bumi|planet\w*|semesta|galaksi|angkasa|multisemesta|earth|planets?|universe|multiverse|galaxy|mars|orbit)\b/g) || []).length; return { angkasa: n >= 2 && !/\b(pelabuhan|pelaut|nakhoda|harbou?r|sailor)\b/.test(t), marvel: topik === 'Marvel' && !/\b(mitologi|nordik|viking|norse)\b/.test(t) }; }
 /* semua visual yang mungkin untuk satu kalimat, dari yang paling menceritakan */
 export function bacaCerita(teks, S, kunci = '') {
-  const t = rata(teks), k = rata(kunci), L = []; if (S.marvel) for (const [r, foto, nama] of MARVEL) if (r.test(t)) L.push({ kuat: 2.5 - L.length * .02 - (foto[0] === 41483482 ? .4 : 0), video: [], foto, tokoh: nama });
+  const t = rata(teks), k = rata(kunci), L = []; if (S.marvel) for (const [r, foto, nama] of MARVEL) if (r.test(t)) L.push({ kuat: 3.3 - L.length * .02 - (foto[0] === 41483482 ? .4 : 0), video: [], foto, tokoh: nama });
   for (const [r, kuat, video, foto, cari, wajib, syarat] of KEJADIAN) if (!(syarat && !S[syarat]) && r.test(t)) L.push({ kuat: kuat + (k && r.test(k) ? .45 : 0), video, foto, cari, wajib: wajib.split(' ') }); return L.sort((a, b) => b.kuat - a.kuat);
 }
 
