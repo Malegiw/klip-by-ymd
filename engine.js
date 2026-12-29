@@ -1,6 +1,6 @@
 /* Klip by YMD: mesin gambar. Semua koordinat memakai kanvas logis 1080 x 1920. */
 import { EFEK, efekDepan, efekKilat, guncang, lembarTerbakar } from './efek.js';
-import { GAYA, adeganGaya, polesGaya } from './gaya.js'; import { KUNCI, kunciFx, terangkah } from './huruf.js'; import { poles, transisi, campur, LAMA } from './editor.js';
+import { GAYA, adeganGaya, polesGaya } from './gaya.js'; import { hias, catatHias } from './hias.js'; import { KUNCI, kunciFx, terangkah } from './huruf.js'; import { poles, transisi, campur, LAMA } from './editor.js';
 export const W = 1080, H = 1920, FPS = 30, TR = .27;
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 const pr = (t, a, b) => cl((t - a) / (b - a));
@@ -296,7 +296,7 @@ export function drawScene(x, P, idx, t, src, arts, o = {}) {
     else word(x, it.t, th.big, it.s, th.track, kc, it.x, it.y, .1 + .9 * eo(p, 2), q > .98 ? 0 : bq * it.s * .10 | 0, 1 + (1 - q) * (E ? .45 : .10));
     if (sc.fx === 'coret') { const g = eo(pr(t, o0 + .32, o0 + .58)), w = sprite(it.t, th.big, it.s, th.track, kc).w; if (g > 0) { x.strokeStyle = bgk === 'aksen' ? pal.ink : (tid === 'koran' ? '#d4001a' : klip ? (bgk === 'terang' ? pal.ink : '#ffb673') : pal.accent); x.lineWidth = Math.max(10, it.s * .07); x.lineCap = 'round'; x.beginPath(); const y0 = it.y - it.s * .27; x.moveTo(it.x - 12, y0 + 10); for (let i = 1; i <= 24 * g; i++) { const u = i / 24; x.lineTo(it.x - 12 + (w + 24) * u, y0 + 10 - 22 * u + Math.sin(u * 9) * 5); } x.stroke(); } }
   }
-  x.restore(); x.restore(); header(x, P, th, tid, bgk, pal, idx, l); if (ef) efekKilat(x, ef, t, tk);
+  x.restore(); x.restore(); header(x, P, th, tid, bgk, pal, idx, l, hit); if (ef) efekKilat(x, ef, t, tk);
 }
 function disc(x, cx, cy, r, c) { x.fillStyle = c; x.beginPath(); x.arc(cx, cy, Math.max(0, r), 0, 7); x.fill(); }
 function fade(x, c, y0, y1, a) { const g = x.createLinearGradient(0, y0, 0, y1), h = c.replace('#', ''), v = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).join(); g.addColorStop(0, `rgba(${v},0)`); g.addColorStop(1, `rgba(${v},${a})`); x.fillStyle = g; x.fillRect(-60, y0, W + 120, y1 - y0 + 60); }
@@ -313,16 +313,16 @@ function footer(x, P, i, src, hit) {
   const t = [P.credit?.slice(0, 60), (P.mark ?? MARK).slice(0, 40)].filter(Boolean).join('   '), sc = P.scenes[i]; if (!t || !sc) return; const foto = hit?.C?.foto || (sc.lay === 'penuh' && src?.img) || ['api', 'ledak'].includes(sc.efek);
   x.save(); x.font = fstr(['Schibsted Grotesk', 400], 31); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.globalAlpha = .85; x.fillStyle = foto ? '#ffffff' : P.theme === 'retro' ? '#111111' : palette(THEMES[P.theme], sc, i, P.accent, P).ink; if (foto) { x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 12; } if (P.theme === 'poster') { x.textAlign = 'right'; x.fillText(t, 958, 118, 520); } else x.fillText(t, 540, 1860, 960); x.restore(); // di Poster bagian bawahnya blok warna yang berganti, jadi ditaruh di atas
 }
-function header(x, P, th, tid, bgk, pal, idx, l) {
-  const f = ['Inter Tight', 300]; const small = (s, px, py, al, sz = 27) => { x.font = fstr(tid === 'kliping' ? ['Geist Mono', 400] : tid === 'koran' ? ['Playfair Display', 400, 'italic'] : tid === 'biru' ? ['IBM Plex Sans Condensed', 300] : tid === 'panggung' ? ['Barlow', 300] : tid === 'poster' ? ['Rubik', 300] : ['Inter Tight', 300], sz); x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillStyle = pal.ink; x.globalAlpha = .86; x.fillText(s, px, py); };
+function header(x, P, th, tid, bgk, pal, idx, l, hit) {
+  const f = ['Inter Tight', 300]; const small = (s, px, py, al, sz = 27) => { x.font = fstr(tid === 'kliping' ? ['Geist Mono', 400] : tid === 'koran' ? ['Playfair Display', 400, 'italic'] : tid === 'biru' ? ['IBM Plex Sans Condensed', 300] : tid === 'panggung' ? ['Barlow', 300] : tid === 'poster' ? ['Rubik', 300] : ['Inter Tight', 300], sz); x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillStyle = pal.ink; x.globalAlpha = .86; x.fillText(s, px, py); }, hs = (k, d, px, py, al, sz = 27) => { const s = hias(P, k, idx, d); if (!s) return; small(s, px, py, al, sz); catatHias(hit, x, k, s, px, py, sz, al); };
   x.save(); const ti = (P.title || '').slice(0, 40), pg = String(idx + 1);
   if (l !== 'penuh' && P.head !== false) {
-    if (tid === 'biru') { x.strokeStyle = pal.ink; x.globalAlpha = .8; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72); small(ti, 66, 96, 'left'); small('Lembar ' + pg, W - 66, 96, 'right'); }
-    else if (tid === 'koran') { x.fillStyle = pal.ink; x.fillRect(60, 128, 960, 6); x.fillRect(60, 140, 960, 2); small(ti, 60, 112, 'left', 31); small('Hal. ' + pg, 1020, 112, 'right', 31); }
-    else if (tid === 'kertas') { x.fillStyle = pal.ink; x.globalAlpha = .7; x.fillRect(64, 146, 952, 2); small(ti, 64, 128, 'left'); small(pg, 1016, 128, 'right'); }
-    else if (tid === 'kliping') { small('kliping ' + pg.padStart(2, '0') + '/' + String(P.scenes.length).padStart(2, '0'), 64, 120, 'left', 24); small(ti.toLowerCase(), 1016, 120, 'right', 24); }
-    else if (tid === 'poster') { small(ti, 66, 118, 'left', 30); disc(x, 990, 107, 14, pal.ink); }
-    else small(ti, 540, 118, 'center', 28);
+    if (tid === 'biru') { x.strokeStyle = pal.ink; x.globalAlpha = .8; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72); hs('a', ti, 66, 96, 'left'); hs('b', '', W - 66, 96, 'right'); }
+    else if (tid === 'koran') { x.fillStyle = pal.ink; x.fillRect(60, 128, 960, 6); x.fillRect(60, 140, 960, 2); hs('a', ti, 60, 112, 'left', 31); hs('b', '', 1020, 112, 'right', 31); }
+    else if (tid === 'kertas') { x.fillStyle = pal.ink; x.globalAlpha = .7; x.fillRect(64, 146, 952, 2); hs('a', ti, 64, 128, 'left'); hs('b', '', 1016, 128, 'right'); }
+    else if (tid === 'kliping') { hs('a', 'kliping ' + pg.padStart(2, '0') + '/' + String(P.scenes.length).padStart(2, '0'), 64, 120, 'left', 24); hs('b', ti.toLowerCase(), 1016, 120, 'right', 24); }
+    else if (tid === 'poster') { hs('a', ti, 66, 118, 'left', 30); disc(x, 990, 107, 14, pal.ink); }
+    else hs('a', ti, 540, 118, 'center', 28);
   }
   x.restore(); x.globalAlpha = 1; x.textAlign = 'left';
 }

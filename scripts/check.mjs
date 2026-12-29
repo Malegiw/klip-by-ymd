@@ -5,7 +5,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const ROOT = new URL('../', import.meta.url), at = f => new URL(f, ROOT), read = f => readFileSync(at(f), 'utf8'), gagal = m => { throw new Error(m); };
 
-const JS = ['app.js', 'ai.js', 'cerita.js', 'contoh.js', 'cuplik.js', 'editor.js', 'efek.js', 'engine.js', 'gambar.js', 'gaya.js', 'huruf.js', 'konsol.js', 'kunci.js', 'foto.js', 'media.js', 'ml-worker.js', 'pasang.js', 'pexels.js', 'pilihan.js', 'store.js'];
+const JS = ['app.js', 'ai.js', 'cerita.js', 'contoh.js', 'cuplik.js', 'editor.js', 'efek.js', 'engine.js', 'gambar.js', 'gaya.js', 'hias.js', 'huruf.js', 'konsol.js', 'kunci.js', 'foto.js', 'media.js', 'ml-worker.js', 'pasang.js', 'pexels.js', 'pilihan.js', 'store.js'];
 for (const f of JS) execFileSync(process.execPath, ['--input-type=module', '--check'], { input: read(f), stdio: ['pipe', 'ignore', 'inherit'] });
 
 for (const f of JS) for (const [, p] of read(f).matchAll(/(?:from|import\()\s*'(\.\/[^']+)'/g)) if (!existsSync(at(p))) gagal(`${f} merujuk file yang tidak ada: ${p}`);

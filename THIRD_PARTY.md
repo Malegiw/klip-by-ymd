@@ -35,7 +35,7 @@ Subset Latin dari Fontsource, tidak diubah. SIL Open Font License 1.1: Anton, Ba
 
 ## Foto dan video yang dipasang app
 
-- 304 foto dan 40 video pilihan (`pilihan.js`): hanya nomor halamannya yang disimpan di repo ini. Fotonya dari arsip Unsplash berlisensi CC0 di Wikimedia Commons, videonya CC0, domain publik, atau CC BY. Lisensinya diperiksa lagi setiap kali diambil, dan nama pembuatnya ikut di kredit.
+- 666 foto dan 40 video pilihan (`pilihan.js`): hanya nomor halamannya yang disimpan di repo ini. Asalnya Wikimedia Commons: arsip Unsplash (CC0), domain publik, dan CC BY. Lisensinya diperiksa lagi setiap kali diambil, dan nama pembuatnya ikut di kredit.
 - Pexels (https://www.pexels.com), tidak wajib: diambil dengan kunci gratis milik pemakai, menurut Pexels License. Nama pembuatnya ikut di kredit.
 - Wikimedia Commons dan Openverse: hanya CC0, domain publik, dan CC BY. Tidak ada berkasnya yang disimpan di repo ini.
 

@@ -12,8 +12,10 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Bisa dipasang**: di iPhone dan iPad lewat Safari, Bagikan, Tambah ke Layar Utama. Setelah dibuka sekali, app jalan tanpa internet.
 - **24 template**: sinema, dokumenter, caption viral, teks di belakang orang, majalah, jurnal tempel, handycam, komputer jadul, kaca buram, siber, rol film, dua warna, malam neon, bento, galeri, papan bukti, komik, obrolan, dan enam gaya kertas pertama. Bisa diganti kapan saja.
 - **Latar yang bisa diubah**: warna latar tiap template untuk semua adegan atau satu adegan saja, pola latar, dan warna aksen. Warna tulisannya menyesuaikan sendiri supaya tetap terbaca.
+- **Tulisan hiasan**: tulisan bawaan template seperti ARSIP 001, REC, atau EDISI 1 bisa diganti atau disembunyikan di Teks, atau dengan mengetuknya di pratinjau.
 - **Model Claude**: Opus, Sonnet, Haiku atau Fable, dipakai untuk memilih momen dan menggambar.
-- **Foto dan video otomatis**: begitu Buat klip ditekan, tiap adegan langsung diberi foto atau rekaman yang sesuai dengan katanya, dari 304 foto dan 40 video yang dipilih satu per satu. Tidak ada jendela pencarian. Satu ketukan Gambar lain mengganti satu adegan, dan gambar milikmu sendiri tinggal ditempel atau diunggah.
+- **Foto dan video otomatis**: begitu Buat klip ditekan, tiap adegan langsung diberi foto atau rekaman yang sesuai dengan katanya, dari 666 foto dan 40 video yang dipilih satu per satu. Kata "dia" dan "mereka" memakai foto tokoh yang terakhir disebut, dan kalimat tanpa benda mengikuti latar ceritanya. Tidak ada jendela pencarian. Satu ketukan Gambar lain mengganti satu adegan, dan gambar milikmu sendiri tinggal ditempel atau diunggah.
+- **Foto dan video sendiri**: pilihan bawaan. Sesudah klip jadi, daftar adegannya terbuka: pilih banyak file sekaligus sesuai urutan adegan, atau satu per adegan dari galeri atau papan klip. Pilih Foto otomatis di halaman depan kalau ingin diisikan.
 - **Visual mengikuti cerita**: kalimatnya dibaca dulu (dua bumi bertabrakan, satu kapal yang lolos, kehilangan keluarga), baru dicarikan foto atau video yang menceritakannya. Di cerita antarplanet, "kapal" berarti pesawat angkasa, bukan kapal laut.
 - **Cuplikan video**: tiga detik dari video bebas pakai di Wikimedia Commons (NASA, ESO, dan lainnya) atau dari klip milikmu sendiri, tanpa suaranya. Awal potongannya bisa digeser.
 - **Naskah berpetunjuk**: satu baris satu adegan, dengan `[foto: kata #nomor]`, `[video: kata @detik]`, `[gambar: nama]`, `[efek: nama]`, atau `[teks]` di akhir baris, dan `*kata*` untuk yang dibesarkan. Petunjuknya tidak dibacakan dan tidak tampil. Nomor adalah nomor halaman Wikimedia Commons.
@@ -56,7 +58,7 @@ engine.js, konsol.js          gambar klip, tema, gerak, dan lini masa
 ai.js, kunci.js               pemilih momen (otomatis dan Claude), kunci API dan ElevenLabs
 cerita.js, foto.js, pexels.js mencocokkan cerita, lalu mencari foto dan video
 pilihan.js                    foto dan video pilihan menurut kata
-gaya.js, huruf.js             template dan gaya kata kunci
+gaya.js, hias.js, huruf.js    template, tulisan hiasannya, dan gaya kata kunci
 efek.js, editor.js, vfx/      efek adegan, transisi, dan lembar bingkai nyatanya
 gambar.js                     115 gambar bawaan dan pencocokan kata
 media.js, ml-worker.js        baca file, transkripsi, potong orang, ekspor MP4
