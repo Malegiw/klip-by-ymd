@@ -12,7 +12,8 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Bisa dipasang**: di iPhone dan iPad lewat Safari, Bagikan, Tambah ke Layar Utama. Setelah dibuka sekali, app jalan tanpa internet.
 - **24 template**: sinema, dokumenter, caption viral, teks di belakang orang, majalah, jurnal tempel, handycam, komputer jadul, kaca buram, siber, rol film, dua warna, malam neon, bento, galeri, papan bukti, komik, obrolan, dan enam gaya kertas pertama. Bisa diganti kapan saja.
 - **Latar yang bisa diubah**: warna latar tiap template untuk semua adegan atau satu adegan saja, pola latar, dan warna aksen. Warna tulisannya menyesuaikan sendiri supaya tetap terbaca.
-- **Tulisan hiasan**: tulisan bawaan template seperti ARSIP 001, REC, atau EDISI 1 bisa diganti atau disembunyikan di Teks, atau dengan mengetuknya di pratinjau.
+- **Tulisan hiasan**: tulisan bawaan template seperti ARSIP 001, REC, atau EDISI 1 bisa diganti atau disembunyikan di Teks > Label, atau dengan mengetuknya di pratinjau.
+- **Versi baru**: diberitahukan di dalam app, dan proyek yang terbuka dibuka lagi sesudah dimuat.
 - **Model Claude**: Opus, Sonnet, Haiku atau Fable, dipakai untuk memilih momen dan menggambar.
 - **Foto dan video otomatis**: begitu Buat klip ditekan, tiap adegan langsung diberi foto atau rekaman yang sesuai dengan katanya, dari 666 foto dan 40 video yang dipilih satu per satu. Kata "dia" dan "mereka" memakai foto tokoh yang terakhir disebut, dan kalimat tanpa benda mengikuti latar ceritanya. Tidak ada jendela pencarian. Satu ketukan Gambar lain mengganti satu adegan, dan gambar milikmu sendiri tinggal ditempel atau diunggah.
 - **Foto dan video sendiri**: pilihan bawaan. Sesudah klip jadi, daftar adegannya terbuka: pilih banyak file sekaligus sesuai urutan adegan, atau satu per adegan dari galeri atau papan klip. Pilih Foto otomatis di halaman depan kalau ingin diisikan.

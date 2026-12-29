@@ -10,10 +10,12 @@ const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT);
 for (const f of FILES) cpSync(new URL(f, ROOT), new URL(f, OUT), { recursive: true });
 
+const VERSI = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (process.env.GITHUB_SHA ? ' ' + process.env.GITHUB_SHA.slice(0, 7) : '');
 const HEAD = `
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon/ikon-192.png"><link rel="apple-touch-icon" href="ikon/ikon-180.png">
 <meta name="theme-color" content="#150a3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Klip"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="versi" content="${VERSI}">
 <script type="module" src="pasang.js"></script>`;
 let html = readFileSync(new URL('index.html', ROOT), 'utf8'); const at = html.search(/<meta charset[^>]*>/i), VP = 'content="width=device-width,initial-scale=1"';
 if (at < 0) throw new Error('index.html tidak punya <meta charset>');

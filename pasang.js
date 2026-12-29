@@ -1,10 +1,16 @@
 /* Hanya untuk situs GitHub Pages: app bisa dipasang ke Home Screen dan dibuka tanpa internet. */
 if ('serviceWorker' in navigator) {
   const lama = !!navigator.serviceWorker.controller; let sekali = false;
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-  /* versi baru: muat ulang hanya di halaman depan, supaya pekerjaan yang terbuka tidak hilang */
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!lama || sekali) return; const k = window.__klip; if (document.getElementById('home').hidden || k?.building || k?.F?.words || k?.F?.file || document.getElementById('dlg').open) return; sekali = true; location.reload(); });
+  navigator.serviceWorker.register('sw.js').then(r => { const cek = () => r.update().catch(() => {}); setInterval(cek, 6e5); document.addEventListener('visibilitychange', () => document.hidden || cek()); }).catch(() => {});
+  /* versi baru: di halaman depan langsung dimuat, di studio ditawarkan dulu lalu proyeknya dibuka lagi */
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!lama || sekali) return; sekali = true; const k = window.__klip, sibuk = document.getElementById('home').hidden || k?.building || k?.F?.words || k?.F?.file || document.getElementById('dlg').open; if (!sibuk) return location.reload();
+    const b = document.createElement('div'); b.id = 'baru'; b.setAttribute('role', 'status'); b.innerHTML = '<span>Versi baru siap dipakai.</span><button type="button">Muat sekarang</button>';
+    b.lastChild.onclick = async () => { b.lastChild.disabled = true; try { await k?.simpanKini?.(); if (k?.P?.id && !k.P.sample && !document.getElementById('studio').hidden) sessionStorage.setItem('klip.lanjut', k.P.id); } catch {} location.reload(); }; document.body.append(b);
+  });
 }
+/* versi yang sedang dipakai, di bawah halaman depan */
+{ const v = document.querySelector('meta[name=versi]')?.content, d = document.querySelector('#home details'); if (v && d) { const p = document.createElement('p'); p.className = 'sm mut'; p.id = 'versi'; p.textContent = 'Versi ' + v; d.after(p); } }
 navigator.storage?.persist?.().catch(() => {});
 /* petunjuk pasang di iPhone dan iPad, sekali saja */
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
