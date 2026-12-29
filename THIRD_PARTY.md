@@ -21,7 +21,7 @@ Kode Klip by YMD ditulis sendiri. File berikut berasal dari pihak lain dan ikut 
 
 ## Huruf (`font/`)
 
-Semuanya SIL Open Font License 1.1, subset Latin dari Fontsource, tidak diubah: Anton, Barlow, Geist Mono, IBM Plex Sans Condensed, Inter Tight, Playfair Display, Rubik, Schibsted Grotesk. Hak cipta tiap huruf tertulis di file `licenses/OFL-1.1-*.txt`.
+Subset Latin dari Fontsource, tidak diubah. SIL Open Font License 1.1: Anton, Barlow, Caveat, Geist Mono, IBM Plex Sans Condensed, Instrument Serif, Inter Tight, Montserrat, Pirata One, Playfair Display, Rubik, Schibsted Grotesk, Unbounded, VT323. Hak cipta tiap huruf tertulis di file `licenses/OFL-1.1-*.txt`. Apache License 2.0: Special Elite (`licenses/Apache-2.0-special-elite.txt`).
 
 ## Contoh (`contoh/`)
 
@@ -33,9 +33,10 @@ Semuanya SIL Open Font License 1.1, subset Latin dari Fontsource, tidak diubah: 
 
 - `ledakan.webp`, `api.webp`, `asap.webp`: disusun dari Explosion02HD, Flame02 dan WispySmoke01, rangkaian bingkai simulasi Houdini oleh Unity Labs Paris, dirilis CC0 (https://unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks). Ukurannya diperkecil.
 
-## Foto dan video yang dicari app
+## Foto dan video yang dipasang app
 
-- Pexels (https://www.pexels.com): dicari dengan kunci gratis milik pemakai, menurut Pexels License. Nama pembuatnya ikut di kredit.
+- 304 foto dan 40 video pilihan (`pilihan.js`): hanya nomor halamannya yang disimpan di repo ini. Fotonya dari arsip Unsplash berlisensi CC0 di Wikimedia Commons, videonya CC0, domain publik, atau CC BY. Lisensinya diperiksa lagi setiap kali diambil, dan nama pembuatnya ikut di kredit.
+- Pexels (https://www.pexels.com), tidak wajib: diambil dengan kunci gratis milik pemakai, menurut Pexels License. Nama pembuatnya ikut di kredit.
 - Wikimedia Commons dan Openverse: hanya CC0, domain publik, dan CC BY. Tidak ada berkasnya yang disimpan di repo ini.
 
 ## Teks lisensi ONNX Runtime

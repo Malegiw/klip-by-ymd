@@ -4,7 +4,7 @@
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 const ROOT = new URL('../', import.meta.url), OUT = new URL('_site/', ROOT);
-const JS = ['app.js', 'ai.js', 'cerita.js', 'contoh.js', 'cuplik.js', 'efek.js', 'engine.js', 'gambar.js', 'konsol.js', 'kunci.js', 'foto.js', 'media.js', 'ml-worker.js', 'pasang.js', 'pexels.js', 'store.js'];
+const JS = ['app.js', 'ai.js', 'cerita.js', 'contoh.js', 'cuplik.js', 'editor.js', 'efek.js', 'engine.js', 'gambar.js', 'gaya.js', 'huruf.js', 'konsol.js', 'kunci.js', 'foto.js', 'media.js', 'ml-worker.js', 'pasang.js', 'pexels.js', 'pilihan.js', 'store.js'];
 const FILES = ['index.html', ...JS, 'contoh', 'font', 'ikon', 'lib', 'licenses', 'model', 'vfx', 'THIRD_PARTY.md'];
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.pexels.com https://api.openverse.org https://upload.wikimedia.org https://thumb.wikimedia.org; media-src 'self' https://videos.pexels.com data: blob: https://upload.wikimedia.org; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://api.pexels.com https://images.pexels.com https://videos.pexels.com data: blob: https://api.anthropic.com https://api.elevenlabs.io https://api.openverse.org https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; base-uri 'none'; form-action 'none'";
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT);

@@ -1,7 +1,7 @@
 /* Cuplikan video sebagai gambar adegan: tiga detik diambil jadi lembar berisi 36 bingkai kecil,
    sehingga pratinjau dan hasil ekspor memutar bingkai yang sama persis tanpa menunggu jaringan. */
 import { mk } from './engine.js'; import { mb } from './media.js';
-export const NB = 36, FPSB = 12, LAMA = NB / FPSB; const LUAS = 165000;
+export const NB = 36, FPSB = 12, LAMA = NB / FPSB; const LUAS = matchMedia('(pointer:coarse)').matches ? 190000 : 250000;
 const batal = s => { if (s?.aborted) throw Object.assign(new Error('dibatalkan'), { cancelled: true, name: 'AbortError' }); };
 /* gambar datar atau hampir gelap (judul pembuka, layar hitam) tidak dipakai sebagai awal */
 function datar(c) { const k = mk(16, 16), x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, 16, 16); const d = x.getImageData(0, 0, 16, 16).data; let s = 0, q = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; s += v; q += v * v; } s /= 256; return Math.sqrt(Math.max(0, q / 256 - s * s)) < 5; }

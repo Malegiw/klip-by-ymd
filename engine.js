@@ -1,5 +1,6 @@
 /* Klip by YMD: mesin gambar. Semua koordinat memakai kanvas logis 1080 x 1920. */
 import { EFEK, efekDepan, efekKilat, guncang, lembarTerbakar } from './efek.js';
+import { GAYA, adeganGaya, polesGaya } from './gaya.js'; import { KUNCI, kunciFx, terangkah } from './huruf.js'; import { poles, transisi, campur, LAMA } from './editor.js';
 export const W = 1080, H = 1920, FPS = 30, TR = .27;
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 const pr = (t, a, b) => cl((t - a) / (b - a));
@@ -26,13 +27,17 @@ export const THEMES = {
   poster: { name: 'Poster', note: 'Blok warna besar yang berganti', big: ['Rubik', 900], small: ['Rubik', 300], track: -.05, trackS: -.03, upper: false, size: 310,
     bg: { terang: { bg: '#ffffff', ink: '#17130f' }, gelap: { bg: '#1d1a4a', ink: '#ffffff' }, aksen: { bg: '#ff4a1c', ink: '#17130f' } }, accent: '#ff4a1c', foto: 'warna', roll: ['#ff4a1c', '#ffc21a', '#2fb9a0', '#ff9fc4', '#7c8cff'], tr: 'blok', sw: [['putih','#ffffff'],['jingga','#ff4a1c'],['kuning','#ffc21a'],['ungu','#1d1a4a']], grain: .03 }
 };
+/* template baru lebih dulu, lalu enam template pertama */
+{ const lama = { ...THEMES }; for (const k in lama) delete THEMES[k]; Object.assign(THEMES, GAYA, lama); }
 export const LAYOUTS = { orang: 'Pembicara', foto: 'Bingkai', penuh: 'Layar penuh', gambar: 'Gambar', kata: 'Kata saja' };
 /* animasi kertas untuk seluruh klip: gerak patah-patah 12 gambar per detik, guntingan, lipatan, remasan, sobekan */
 export const KERTAS = { '': 'Mati', stop: 'Stop motion', lipat: 'Lipat', remas: 'Remas', sobek: 'Sobek', bakar: 'Bakar' };
-export const FX = { tegas: 'Tegas', potong: 'Terpotong', coret: 'Dicoret', getar: 'Bergetar', tumpuk: 'Bertumpuk' };
+export const FX = { tegas: 'Tegas', ...KUNCI, potong: 'Terpotong', coret: 'Dicoret', getar: 'Bergetar', tumpuk: 'Bertumpuk' };
+/* pola latar yang bisa ditambahkan di template mana pun */
+export const POLA = { '': 'Bawaan', polos: 'Polos', gradasi: 'Gradasi', sorot: 'Lampu sorot', kotak: 'Kotak', titik: 'Titik', garis: 'Garis', sinar: 'Sinar', gelombang: 'Gelombang' };
 export const BGS = { terang: 'Terang', gelap: 'Gelap', aksen: 'Warna' };
 
-const FONTS = [['Inter Tight', 300], ['Inter Tight', 800], ['IBM Plex Sans Condensed', 300], ['IBM Plex Sans Condensed', 700], ['Playfair Display', 400, 'italic'], ['Playfair Display', 900], ['Anton', 400], ['Barlow', 300], ['Rubik', 300], ['Rubik', 900], ['Playfair Display', 900, 'italic'], ['Schibsted Grotesk', 400], ['Geist Mono', 400]];
+const FONTS = [['Inter Tight', 300], ['Inter Tight', 800], ['IBM Plex Sans Condensed', 300], ['IBM Plex Sans Condensed', 700], ['Playfair Display', 400, 'italic'], ['Playfair Display', 900], ['Anton', 400], ['Barlow', 300], ['Rubik', 300], ['Rubik', 900], ['Playfair Display', 900, 'italic'], ['Schibsted Grotesk', 400], ['Schibsted Grotesk', 500], ['Geist Mono', 400], ['Montserrat', 600], ['Montserrat', 900], ['Instrument Serif', 400], ['Instrument Serif', 400, 'italic'], ['VT323', 400], ['Special Elite', 400], ['Caveat', 700], ['Pirata One', 400], ['Unbounded', 800]];
 let fontsP;
 export function loadFonts() {
   return fontsP ||= Promise.all(FONTS.map(async ([f, w, s = 'normal']) => {
@@ -40,11 +45,11 @@ export function loadFonts() {
     try { await ff.load(); document.fonts.add(ff); } catch (e) { console.warn('font', f, e); }
   }));
 }
-const fstr = ([f, w, s], size) => `${s || 'normal'} ${w} ${size}px "${f}", "Helvetica Neue", Arial, sans-serif`;
+export const fstr = ([f, w, s], size) => `${s || 'normal'} ${w} ${size}px "${f}", "Helvetica Neue", Arial, sans-serif`;
 
 /* ---------- teks ---------- */
 const mcx = mk(4, 4).getContext('2d');
-function adv(txt, font, size, track) {
+export function adv(txt, font, size, track) {
   mcx.font = fstr(font, size); const xs = []; let x = 0;
   for (let i = 0; i < txt.length; i++) {
     xs.push(x);
@@ -55,7 +60,7 @@ function adv(txt, font, size, track) {
 }
 const spr = new Map();
 /* sprite huruf: kanvas dengan teks, plus versi kabur dari pengecilan-pembesaran (tanpa ctx.filter, supaya jalan di Safari) */
-function sprite(txt, font, size, track, color, blur = 0) {
+export function sprite(txt, font, size, track, color, blur = 0) {
   const k = [txt, font.join(), size, track, color, blur].join('|'); let s = spr.get(k); if (s) return s;
   if (blur) {
     const b = sprite(txt, font, size, track, color, 0), pad = Math.ceil(blur * 2.4), q = Math.max(2, blur * .75);
@@ -71,7 +76,7 @@ function sprite(txt, font, size, track, color, blur = 0) {
   if (spr.size > 420) for (const o of [...spr.keys()].slice(0, 140)) spr.delete(o);
   spr.set(k, s); return s;
 }
-function word(x, txt, font, size, track, color, px, py, a = 1, blur = 0, sc = 1) {
+export function word(x, txt, font, size, track, color, px, py, a = 1, blur = 0, sc = 1) {
   if (a <= .01) return; const s = sprite(txt, font, size, track, color, Math.round(blur)); x.save(); x.globalAlpha *= a; x.translate(px + s.w * 0, py); 
   if (sc !== 1) { x.translate(s.w / 2, -size * .35); x.scale(sc, sc); x.translate(-s.w / 2, size * .35); }
   x.drawImage(s.c, -s.x, -s.y, s.sw, s.sh); x.restore();
@@ -109,13 +114,18 @@ export function layoutText(sc, th, o) {
 
 /* ---------- latar ---------- */
 const bgc = new Map(); let noise;
-function rnd(seed) { let s = seed >>> 0 || 1; return () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 >>> 0, ((s ^ s >>> 13) >>> 0) / 4294967296); }
+export function rnd(seed) { let s = seed >>> 0 || 1; return () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 >>> 0, ((s ^ s >>> 13) >>> 0) / 4294967296); }
 function noises() {
   if (noise) return noise; noise = [];
   for (let k = 0; k < 4; k++) { const c = mk(270, 480), x = c.getContext('2d'), d = x.createImageData(270, 480), r = rnd(k * 97 + 5); for (let i = 0; i < d.data.length; i += 4) { const v = r() * 255 | 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); noise.push(c); }
   return noise;
 }
-export function palette(th, sc, idx, acc) {
+const kontras = (a, b) => { const f = h => { const v = [0, 2, 4].map(i => parseInt(h.replace('#', '').slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, p = f(a), q = f(b); return (Math.max(p, q) + .05) / (Math.min(p, q) + .05); };
+export function palette(th, sc, idx, acc, P) {
+  const L = sc.lat || P?.lat?.[sc.bg]; if (th.baru) { const b = { ...(th.bg[sc.bg] || th.bg.terang) }; if (L) { b.bg = L; if (kontras(b.ink, L) < 4) b.ink = terangkah(L) ? '#121212' : '#ffffff'; } const ka = th.key && th.key === th.accent && acc ? acc : th.key || b.ink; return { bg: b.bg, ink: b.ink, accent: acc || th.accent, key: ka !== b.ink && L && kontras(ka, L) < 2.2 && !['viral', 'kamera', 'komik', 'belakang'].includes(P?.theme) ? b.ink : ka }; }
+  const r = paletLama(th, sc, idx, acc); if (!L) return r; r.bg = L; if (kontras(r.ink, L) < 4) r.ink = terangkah(L) ? '#121212' : '#ffffff'; if (kontras(r.key, L) < 2.4) r.key = r.ink; if (r.accent.toLowerCase() === L.toLowerCase()) r.accent = r.ink; return r;
+}
+function paletLama(th, sc, idx, acc) {
   const b = { ...(th.bg[sc.bg] || th.bg.terang) }; let accent = acc || th.accent;
   if (acc && sc.bg === 'aksen') b.bg = acc;
   if (th.roll && !acc) { const c = th.roll[idx % th.roll.length]; accent = c; if (sc.bg === 'aksen') b.bg = c; }
@@ -140,6 +150,18 @@ const tmp = {}; const T = (n, w, h) => { let c = tmp[n]; if (!c) c = tmp[n] = mk
 let dotP;
 function dots() { if (dotP) return dotP; const s = 10, c = mk(s, s), x = c.getContext('2d'); const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s * .62); g.addColorStop(0, '#000'); g.addColorStop(1, '#fff'); x.fillStyle = g; x.fillRect(0, 0, s, s); return dotP = c; }
 /* ambil potongan video -> kanvas w x h dengan perlakuan warna tema. crop {x,y,w,h} dalam piksel sumber */
+/* pola dan cahaya tambahan di atas latar */
+export function latarPola(x, P, sc, pal, C) {
+  const p = sc.pola ?? P.pola; if (!p) return; const t = C?.g ?? 0, c = pal.ink.replace('#', ''), v = [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)).join(), k = a => `rgba(${v},${a})`; x.save(); if (p === 'polos') { x.fillStyle = pal.bg; x.fillRect(-60, -60, W + 120, H + 120); }
+  if (p === 'gradasi') { const g = x.createLinearGradient(0, 0, W * .5, H); g.addColorStop(0, pal.bg); g.addColorStop(1, pal.accent); x.fillStyle = g; x.fillRect(-60, -60, W + 120, H + 120); }
+  if (p === 'sorot') { x.fillStyle = pal.bg; x.fillRect(-60, -60, W + 120, H + 120); const X = 540 + Math.sin(t * .5) * 160, g = x.createRadialGradient(X, 760, 40, X, 860, 1150); g.addColorStop(0, 'rgba(255,255,255,.42)'); g.addColorStop(.45, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(0,0,0,.50)'); x.fillStyle = g; x.fillRect(-60, -60, W + 120, H + 120); }
+  if (p === 'kotak') { x.strokeStyle = k(.16); x.lineWidth = 2; const s = 72, o = (t * 14) % s; x.beginPath(); for (let i = -60 - s + o; i < W + 60; i += s) { x.moveTo(i, -60); x.lineTo(i, H + 60); } for (let j = -60 - s + o; j < H + 60; j += s) { x.moveTo(-60, j); x.lineTo(W + 60, j); } x.stroke(); }
+  if (p === 'titik') { x.fillStyle = k(.20); for (let j = 0; j < 42; j++) for (let i = 0; i < 24; i++) { const r = 4 + 4 * Math.sin(t * 1.4 + i * .4 + j * .3); x.beginPath(); x.arc(i * 48 + (j % 2) * 24, j * 48, r, 0, 7); x.fill(); } }
+  if (p === 'garis') { x.strokeStyle = k(.13); x.lineWidth = 20; const o = (t * 26) % 70; x.beginPath(); for (let i = -H; i < W + 200; i += 70) { x.moveTo(i + o, H + 60); x.lineTo(i + o + H * .7, -60); } x.stroke(); }
+  if (p === 'sinar') { x.fillStyle = k(.10); x.translate(540, 1000); x.rotate(t * .07); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * 1900, Math.sin(a) * 1900); x.lineTo(Math.cos(a + .22) * 1900, Math.sin(a + .22) * 1900); x.fill(); } }
+  if (p === 'gelombang') for (let j = 0; j < 6; j++) { x.fillStyle = k(.05); x.beginPath(); x.moveTo(-60, H + 60); for (let i = -60; i <= W + 60; i += 40) x.lineTo(i, 640 + j * 210 + Math.sin(i * .006 + t * .7 + j * 1.1) * (60 + j * 9)); x.lineTo(W + 60, H + 60); x.fill(); }
+  x.restore();
+}
 function footage(n, img, crop, w, h, th, dim = 1) {
   const [c, x] = T(n, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(img, crop.x, crop.y, crop.w, crop.h, 0, 0, w, h);
   if (th.foto !== 'warna') { x.globalCompositeOperation = 'saturation'; x.fillStyle = '#808080'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'soft-light'; x.globalAlpha = .55; x.drawImage(c, 0, 0); x.globalAlpha = 1; }
@@ -172,7 +194,7 @@ function edge(w, h, r, amp) { const P = [], side = (x0, y0, x1, y1, nx, ny) => {
 function torn(w, h, seed, col, rimc) { w = Math.round(w / 20) * 20; h = Math.round(h / 20) * 20; const k = [w, h, seed, col].join(); let c = tornC.get(k); if (c) return c; const p = 40, r = rnd(seed * 131 + 7); c = mk((w + 2 * p) / 1.5, (h + 2 * p) / 1.5); const x = c.getContext('2d'); x.scale(1 / 1.5, 1 / 1.5); x.translate(p, p); const A = edge(w, h, r, 15), poly = (Q, d) => { x.beginPath(); Q.forEach(([a, b], i) => { const dx = a < w / 2 ? d : -d, dy = b < h / 2 ? d : -d; i ? x.lineTo(a + dx, b + dy) : x.moveTo(a + dx, b + dy); }); x.closePath(); x.fill(); }; for (let i = 5; i > 0; i--) { x.fillStyle = 'rgba(40,15,0,.045)'; x.save(); x.translate(0, 5 + i * 3); poly(A, -i * 2); x.restore(); } x.fillStyle = rimc; poly(A, 0); const B = A.map(([a, b]) => [a + (r() - .5) * 5, b + (r() - .5) * 5]); x.fillStyle = col; poly(B, 8); x.save(); x.clip(); for (let i = 0; i < 260; i++) { x.strokeStyle = r() > .5 ? 'rgba(255,255,255,.07)' : 'rgba(0,30,0,.07)'; const X = r() * w, Y = r() * h, a = r() * 6; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * 30, Y + Math.sin(a) * 30); x.stroke(); } x.restore(); c.w = w; c.h = h; c.p = p; tornC.set(k, c); if (tornC.size > 60) tornC.delete(tornC.keys().next().value); return c; }
 function paper(x, cx, cy, w, h, seed, col, rimc, rot = 0, a = 1) { const c = torn(w, h, seed, col, rimc); x.save(); x.globalAlpha *= a; x.translate(cx, cy); x.rotate(rot); x.drawImage(c, -c.w / 2 - c.p, -c.h / 2 - c.p, c.w + 2 * c.p, c.h + 2 * c.p); x.restore(); }
 /* warna foto: asli, atau ikut tema. Tanpa pilihan: video ikut template, foto hanya diwarnai di Kliping */
-export const warnaFoto = (P, sc) => { const v = sc.asli ?? P.asli; const f = THEMES[P.theme].foto; return v === undefined ? (f === 'sepia' || (sc.lay !== 'gambar' && f !== 'warna') ? 'tema' : 'asli') : v ? 'asli' : 'tema'; };
+export const warnaFoto = (P, sc) => { const v = sc.asli ?? P.asli; const f = THEMES[P.theme].foto; if (THEMES[P.theme].baru) return v ? 'asli' : 'tema'; return v === undefined ? (f === 'sepia' || (sc.lay !== 'gambar' && f !== 'warna') ? 'tema' : 'asli') : v ? 'asli' : 'tema'; };
 const temaFoto = (P, sc, th) => { const v = sc.asli ?? P.asli; return v === undefined ? th : v ? { ...th, foto: 'warna' } : { ...th, ikut: 1, ...(th.foto === 'warna' ? { foto: 'duo', duo: ['#1d1a4a', '#fff1d6'] } : {}) }; };
 function toned(art, th) {
   if (!art.url || /^data:image\/svg/.test(art.url) || th.foto === 'warna' || (th.foto !== 'sepia' && !th.ikut)) return art.img; const kk = th.foto + (th.duo || ''), ada = (art.ton ||= {})[kk]; if (ada) return ada;
@@ -216,12 +238,13 @@ const o2C = new WeakMap(); function o2(t) { let c = o2C.get(t); if (c) return c;
 
 /* ---------- adegan ---------- */
 export function sceneLay(sc, hasV, hasArt) { let l = sc.lay; if ((l === 'orang' || l === 'foto' || l === 'penuh') && !hasV) l = hasArt ? 'gambar' : 'kata'; if (l === 'gambar' && !hasArt) l = hasV ? 'foto' : 'kata'; return l; }
-export const boxOf = l => l === 'kata' ? { x: 72, y: 300, w: 936, h: 1290, S: 150, K: 460, va: 'mid' } : l === 'penuh' ? { x: 72, y: 1050, w: 936, h: 640, S: 112, K: 330, va: 'bot' } : { x: 66, y: 196, w: 948, h: l === 'foto' ? 470 : 500, S: 112, K: 330, va: 'top' };
+export const boxOf = (l, th) => th?.baru ? (l === 'kata' ? th.kata : th.box) : l === 'kata' ? { x: 72, y: 300, w: 936, h: 1290, S: 150, K: 460, va: 'mid' } : l === 'penuh' ? { x: 72, y: 1050, w: 936, h: 640, S: 112, K: 330, va: 'bot' } : { x: 66, y: 196, w: 948, h: l === 'foto' ? 470 : 500, S: 112, K: 330, va: 'top' };
 export function drawScene(x, P, idx, t, src, arts, o = {}) {
-  const sc = P.scenes[idx], tid = P.theme, th = THEMES[tid], thF = temaFoto(P, sc, th), hasV = !!(src && src.img), art0 = sc.art && (arts.get(sc.art + '@' + sc.bg) || arts.get(sc.art)), art = art0?.vid ? bingkai(art0, t, thF) : art0, l = sceneLay(sc, hasV, !!art), dur = sc.b - sc.a, pal = palette(th, sc, idx, P.accent);
+  if (THEMES[P.theme].baru) return adeganGaya(x, P, idx, t, src, arts, o);
+  const sc = P.scenes[idx], tid = P.theme, th = THEMES[tid], thF = temaFoto(P, sc, th), hasV = !!(src && src.img), art0 = sc.art && (arts.get(sc.art + '@' + sc.bg) || arts.get(sc.art)), art = art0?.vid ? bingkai(art0, t, thF) : art0, l = sceneLay(sc, hasV, !!art), dur = sc.b - sc.a, pal = palette(th, sc, idx, P.accent, P);
   const bgk = l === 'penuh' ? 'gelap' : sc.bg, on = i => (sc.words[i].a - sc.a) - .04, k0 = cl(sc.key?.[0] ?? sc.words.length - 1, 0, sc.words.length - 1), tk = on(k0);
-  if (l === 'penuh') { pal.bg = th.bg.gelap.bg; pal.ink = '#ffffff'; pal.accent = P.accent || th.accent; }
-  x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(backdrop(tid, bgk, pal.bg, pal.ink), 0, 0, W, H);
+  if (l === 'penuh') { pal.bg = P.lat?.gelap || th.bg.gelap.bg; pal.ink = '#ffffff'; pal.accent = P.accent || th.accent; }
+  x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(backdrop(tid, bgk, pal.bg, pal.ink), 0, 0, W, H); if (l !== 'penuh') latarPola(x, P, sc, pal, { g: (o.t0 || 0) + t });
   if (sc.fx === 'getar' && t > tk) { const a = 26 * Math.exp(-6 * (t - tk)); x.translate(a * Math.sin(t * 71), a * Math.cos(t * 83)); }
   const ef = EFEK[sc.efek] ? sc.efek : ''; if (ef) { const [gx, gy] = guncang(ef, t, tk); if (gx || gy) x.translate(gx, gy); }
   const isPic = l !== 'kata' && l !== 'penuh'; const phot = l === 'orang' || l === 'foto' || l === 'gambar';
@@ -257,7 +280,7 @@ export function drawScene(x, P, idx, t, src, arts, o = {}) {
     else { x.translate(540, cy + fl + 260 * (1 - q)); x.rotate((1 - q) * .10 + Math.sin(t * .9 + idx) * .008); x.globalAlpha *= eo(q * 1.6); x.drawImage(toned(art, thF), -w / 2, -h / 2, w, h); labelKredit(x, kreditGambar(P, sc.art), w, h, 1); } x.restore();
   }
   x.restore();
-  if (ef) efekDepan(x, ef, t, tk, { cy: hit.vis?.cy, gelap: bgk !== 'terang', tinta: pal.ink, aksen: pal.accent });
+  if (ef) efekDepan(x, ef, t, tk, { cy: hit.vis?.cy, w: hit.vis?.w, h: hit.vis?.h, i: idx, gelap: bgk !== 'terang', tinta: pal.ink, aksen: pal.accent });
   // teks
   hit.txt = { cx: 540, cy: (L.top + L.bot) / 2, w: box.w, h: L.bot - L.top }; hit.kw = null; x.save(); mv(sc.tm, 540, hit.txt.cy);
   const isH = sc.fx === 'tumpuk';
@@ -265,6 +288,7 @@ export function drawScene(x, P, idx, t, src, arts, o = {}) {
     const it = K ? { ...it0, x: it0.x + gt(it0.i + 20, it0.key ? 4 : 2), y: it0.y + gt(it0.i + 60, it0.key ? 4 : 2) } : it0, o0 = on(it.i); if (t < o0) continue; const p = pr(t, o0, o0 + (it.key ? KD : .18)), q = it.key ? ez(p) : eo(p), bq = Math.max(0, 1 - q);
     if (!it.key) { word(x, it.t, th.small, it.s, th.trackS, pal.ink, it.x, it.y + 10 * (1 - q), .15 + .85 * q, q > .98 ? 0 : (1 - q) * it.s * .09 | 0); continue; }
     if (!hit.kw) hit.kw = { x: it.x, y: it.y - it.s * .8, w: sprite(it.t, th.big, it.s, th.track, pal.key).w, h: it.s };
+    if (KUNCI[sc.fx]) { const mt = P.arts?.[sc.art], bt = art && mt?.tepi ? mt.tepi + 1 : 0, kf = l === 'penuh' ? '#ffffff' : pal.key; kunciFx(sc.fx, x, { it, th, kc: kf, pal, p, q, e: t - o0, t, idx, font: th.big, track: th.track, gelap: bgk !== 'terang' || l === 'penuh', foto: l === 'penuh', A: art && l === 'gambar' ? { img: art.img, sx: bt, sy: bt, sw: art.w - 2 * bt, sh: art.h - 2 * bt, svg: !mt || !!mt.svg || !!mt.dari } : null }); continue; }
     const hl = tid === 'koran'; if (hl && bgk !== 'aksen') { const g = eo(pr(t, o0 + .06, o0 + .34)), sp = sprite(it.t, th.big, it.s, th.track, pal.ink); x.fillStyle = pal.accent; if (bgk === 'gelap' || l === 'penuh') x.globalAlpha = .95; if (bgk === 'gelap' || l === 'penuh') x.fillRect(it.x - 18, it.y - it.s * .86, (sp.w + 36) * g, it.s * 1.12); else x.fillRect(it.x - 14, it.y - it.s * .56, (sp.w + 28) * g, it.s * .52); x.globalAlpha = 1; }
     const kc = hl && bgk !== 'aksen' ? (bgk === 'gelap' || l === 'penuh' ? '#121212' : pal.ink) : l === 'penuh' ? (th.keyInk ? th.keyInk.gelap : pal.ink) : pal.key;
     if (isH) for (let e = 3; e >= 1; e--) { const u = eo(pr(t, o0 + .10 * e, o0 + .10 * e + .2)); word(x, it.t, th.big, it.s, th.track, e % 2 ? pal.accent : pal.ink, it.x, it.y + it.s * .21 * e * u, u * (.62 - .13 * e)); }
@@ -285,9 +309,9 @@ function motif(x, tid, bgk, pal, l, t, idx, dur) {
 }
 /* baris bawah: sumber dan copyright */
 export const MARK = `© ${new Date().getFullYear()} by YMD`;
-function footer(x, P, i, src) {
-  const t = [P.credit?.slice(0, 60), (P.mark ?? MARK).slice(0, 40)].filter(Boolean).join('   '), sc = P.scenes[i]; if (!t || !sc) return; const foto = (sc.lay === 'penuh' && src?.img) || ['api', 'ledak'].includes(sc.efek);
-  x.save(); x.font = fstr(['Schibsted Grotesk', 400], 31); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.globalAlpha = .85; x.fillStyle = foto ? '#ffffff' : palette(THEMES[P.theme], sc, i, P.accent).ink; if (foto) { x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 12; } if (P.theme === 'poster') { x.textAlign = 'right'; x.fillText(t, 958, 118, 520); } else x.fillText(t, 540, 1860, 960); x.restore(); // di Poster bagian bawahnya blok warna yang berganti, jadi ditaruh di atas
+function footer(x, P, i, src, hit) {
+  const t = [P.credit?.slice(0, 60), (P.mark ?? MARK).slice(0, 40)].filter(Boolean).join('   '), sc = P.scenes[i]; if (!t || !sc) return; const foto = hit?.C?.foto || (sc.lay === 'penuh' && src?.img) || ['api', 'ledak'].includes(sc.efek);
+  x.save(); x.font = fstr(['Schibsted Grotesk', 400], 31); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.globalAlpha = .85; x.fillStyle = foto ? '#ffffff' : P.theme === 'retro' ? '#111111' : palette(THEMES[P.theme], sc, i, P.accent, P).ink; if (foto) { x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 12; } if (P.theme === 'poster') { x.textAlign = 'right'; x.fillText(t, 958, 118, 520); } else x.fillText(t, 540, 1860, 960); x.restore(); // di Poster bagian bawahnya blok warna yang berganti, jadi ditaruh di atas
 }
 function header(x, P, th, tid, bgk, pal, idx, l) {
   const f = ['Inter Tight', 300]; const small = (s, px, py, al, sz = 27) => { x.font = fstr(tid === 'kliping' ? ['Geist Mono', 400] : tid === 'koran' ? ['Playfair Display', 400, 'italic'] : tid === 'biru' ? ['IBM Plex Sans Condensed', 300] : tid === 'panggung' ? ['Barlow', 300] : tid === 'poster' ? ['Rubik', 300] : ['Inter Tight', 300], sz); x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillStyle = pal.ink; x.globalAlpha = .86; x.fillText(s, px, py); };
@@ -318,16 +342,18 @@ export class Renderer {
     else if (i !== this.last) this.sv = -1;
     this.last = i; this.t = t; this.fi++;
     x.setTransform(k, 0, 0, k, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-    const K = P.kertas && KERTAS[P.kertas] ? P.kertas : '', bakar = K === 'bakar' || ['api', 'ledak'].includes(P.scenes[i - 1]?.efek), TRk = (bakar ? .75 : K && K !== 'stop' ? .5 : TR) * (bakar ? 1 : TL.tr || 1), st = Math.floor(lt * KFPS + .001), lq = K && !still ? Math.min(TL[i].d - .001, (st + .5) / KFPS) : lt;
-    drawScene(x, P, i, lq, src, arts, { hit: this.hit = {}, t0: TL[i].t0 });
-    footer(x, P, i, src); // sebelum transisi, supaya ikut lembarnya dan tidak tampak dobel
+    const nT = P.trans === 'campur' ? campur(i, [...String(P.id || '')].reduce((a, c) => a + c.charCodeAt(0), 0)) : P.trans || '', K = P.kertas && KERTAS[P.kertas] ? P.kertas : '', bakar = K === 'bakar' || nT === 'bakar' || ['api', 'ledak'].includes(P.scenes[i - 1]?.efek), namaT = nT || (K && K !== 'stop' ? '' : THEMES[P.theme].tr), TRk = Math.min(TL[i].d * .6, (bakar ? .75 : K && K !== 'stop' && !nT ? .5 : TR * (LAMA[namaT] || (['lipat', 'remas', 'sobek'].includes(namaT) ? 1.85 : 1))) * (bakar ? 1 : TL.tr || 1)), st = Math.floor(lt * KFPS + .001), sc = P.scenes[i], ef = EFEK[sc.efek] ? sc.efek : '', kk = cl(sc.key?.[0] ?? sc.words.length - 1, 0, sc.words.length - 1), tk = Math.max(0, sc.words[kk].a - sc.a - .04), tb = Math.max(.15, Math.min(tk + .5, TL[i].d - .8)), l0 = K && !still ? Math.min(TL[i].d - .001, (st + .5) / KFPS) : lt, lq = ef === 'beku' ? Math.min(l0, tb) : l0;
+    drawScene(x, P, i, lq, src, arts, { hit: this.hit = {}, t0: TL[i].t0, d: TL[i].d });
+    footer(x, P, i, src, this.hit); // sebelum transisi, supaya ikut lembarnya dan tidak tampak dobel
+    if (ef) poles(ef, x, this.c.width, this.c.height, { t: l0, tk, tb, d: TL[i].d, i, g: TL[i].t0 + lt, cx: (this.hit.vis?.cx || 540) / W, cy: Math.min(.68, (this.hit.vis?.cy || 1050) / H) }); if (THEMES[P.theme].poles) polesGaya(THEMES[P.theme].poles, x, this.c.width, this.c.height, TL[i].t0 + lt);
     if (K) { x.save(); x.globalCompositeOperation = 'soft-light'; x.globalAlpha = K === 'remas' ? .62 : .34; const kc = kusut()[K === 'remas' ? Math.floor((TL[i].t0 + lq) * 4) % 3 : i % 3], fx = i % 2 ? -1 : 1; x.translate(540, 960); x.scale(fx, 1); x.imageSmoothingQuality = 'high'; x.drawImage(kc, -540, -960, W, H); x.restore(); }
-    if (!still && this.sv === i && lt < TRk) this.trans(P, i, K ? cl(lq / TRk) : lt / TRk, bakar ? 'bakar' : K, st);
+    if (!still && this.sv === i && lt < TRk && nT !== 'potong') this.trans(P, i, K ? cl(l0 / TRk) : lt / TRk, bakar ? 'bakar' : nT ? '' : K, st, nT);
     const g = THEMES[P.theme].grain; if (g) { x.save(); x.globalCompositeOperation = 'overlay'; x.globalAlpha = g; x.imageSmoothingEnabled = true; x.drawImage(noises()[this.fi % 4], 0, 0, W, H); x.restore(); }
   }
-  trans(P, i, p, K = '', st = 0) {
-    const x = this.x, w = this.c.width, h = this.c.height, tr = K === 'sobek' ? 'sobek' : ['lipat', 'remas', 'bakar'].includes(K) ? K : THEMES[P.theme].tr; this.cur ||= mk(w, h); const cx = this.cur.getContext('2d'); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(this.c, 0, 0);
+  trans(P, i, p, K = '', st = 0, nT = '') {
+    const x = this.x, w = this.c.width, h = this.c.height, tr = K === 'sobek' ? 'sobek' : ['lipat', 'remas', 'bakar'].includes(K) ? K : nT || THEMES[P.theme].tr; this.cur ||= mk(w, h); const cx = this.cur.getContext('2d'); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(this.c, 0, 0);
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); const q = eio(p), v = eio(Math.min(1, p + .07)) - eio(Math.max(0, p - .07)), vert = i % 2 === 0, S = vert ? h : w;
+    if (transisi(tr, x, this.snap, this.cur, w, h, p, i)) { x.restore(); return; }
     if (tr === 'sapu' || tr === 'geser') {
       const o = q * S; if (vert) { x.drawImage(this.snap, 0, -o); x.drawImage(this.cur, 0, S - o); } else { x.drawImage(this.snap, -o, 0); x.drawImage(this.cur, S - o, 0); }
       const bl = tr === 'sapu' ? v * S * .42 : 0; // kabur searah gerak: kecilkan satu sumbu lalu besarkan lagi

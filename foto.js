@@ -11,17 +11,17 @@ async function commons(q, hal, sig) {
   const saran = (j.query?.searchinfo?.suggestion || '').replace(/ ?(filetype|haslicense):.*/, '').trim(), L = (j.query?.pages || []).sort((a, b) => a.index - b.index).map(jadiFoto).filter(Boolean); L.saran = saran; return L;
 }
 /* satu hasil Commons menjadi data foto; yang lisensinya tidak bebas dibuang */
-const bebasPakai = l => /^(cc0|public domain|cc by \d)/i.test(l || ''), IIFOTO = { iiprop: 'url|extmetadata|size', iiurlwidth: 960, iiextmetadatafilter: 'LicenseShortName|Artist|Categories|ImageDescription' };
+const bebasPakai = l => /^(cc0|public domain|cc by \d)/i.test(l || ''), IIFOTO = { iiprop: 'url|extmetadata|size', iiurlwidth: 1280, iiextmetadatafilter: 'LicenseShortName|Artist|Categories|ImageDescription' };
 const data = (p, m) => ({ id: 'wm' + p.pageid, judul: p.title.replace(/^File:|\.\w+$/g, '').slice(0, 90), oleh: polos(m.Artist?.value).slice(0, 60) || 'tidak diketahui', lis: m.LicenseShortName.value.replace(/^public domain$/i, 'domain publik'), tanda: (String(m.Categories?.value || '').replace(/\|/g, ' ') + ' ' + polos(m.ImageDescription?.value)).slice(0, 700) });
-function jadiFoto(p) { const i = p.imageinfo?.[0], m = i?.extmetadata || {}, u = i?.thumburl || ''; return /^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(u) && bebasPakai(m.LicenseShortName?.value) ? { ...data(p, m), tautan: i.descriptionurl || '', w: i.width || 0, h: i.height || 0, kecil: u.replace('/960px-', '/330px-'), besar: [u] } : null; }
+function jadiFoto(p) { const i = p.imageinfo?.[0], m = i?.extmetadata || {}, u = i?.thumburl || ''; return /^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(u) && bebasPakai(m.LicenseShortName?.value) ? { ...data(p, m), tautan: i.descriptionurl || '', w: i.width || 0, h: i.height || 0, kecil: u.replace('/1280px-', '/330px-'), besar: [u, u.replace('/1280px-', '/960px-')] } : null; }
 function jadiVideo(p) {
-  const v = p.videoinfo?.[0], m = v?.extmetadata || {}, u = v?.thumburl || '', D = (v?.derivatives || []).filter(d => /^https:\/\/upload\.wikimedia\.org\//.test(d.src || '')), ambil = r => D.find(d => r.test(d.transcodekey || ''))?.src, L = [/^480p\.vp9\.webm/, /^360p\.vp9\.webm/, /^360p\.mpeg4\.mov/, /^240p\.vp9\.webm/, /^240p\.mpeg4\.mov/, /^480p\.webm/, /^360p\.webm/].map(ambil).filter(Boolean);
+  const v = p.videoinfo?.[0], m = v?.extmetadata || {}, u = v?.thumburl || '', D = (v?.derivatives || []).filter(d => /^https:\/\/upload\.wikimedia\.org\//.test(d.src || '')), ambil = r => D.find(d => r.test(d.transcodekey || ''))?.src, L = [...(matchMedia('(pointer:coarse)').matches ? [] : [/^720p\.vp9\.webm/]), /^480p\.vp9\.webm/, /^360p\.vp9\.webm/, /^360p\.mpeg4\.mov/, /^240p\.vp9\.webm/, /^240p\.mpeg4\.mov/, /^480p\.webm/, /^360p\.webm/].map(ambil).filter(Boolean);
   if (!L.length || !bebasPakai(m.LicenseShortName?.value) || !(v.duration >= 1)) return null; return { ...data(p, m), tautan: v.descriptionurl || '', w: v.width || 0, h: v.height || 0, kecil: u, video: [...new Set(L)], dur: v.duration };
 }
 const VI = { prop: 'videoinfo', viprop: 'url|size|derivatives|extmetadata', viurlwidth: 330, viextmetadatafilter: 'LicenseShortName|Artist|Categories|ImageDescription' }, API = o => 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ action: 'query', format: 'json', formatversion: 2, origin: '*', ...o });
 /* foto dan video pilihan diambil langsung menurut nomor halamannya */
 export async function perNomor(foto, video, sig) {
-  const M = new Map(), minta = async (ids, opsi, jadi) => { for (let i = 0; i < ids.length; i += 40) { const j = await ambil(API({ ...opsi, pageids: ids.slice(i, i + 40).join('|') }), sig); for (const p of j.query?.pages || []) { const x = jadi(p); if (x) M.set(p.pageid, x); } } };
+  const M = new Map(), minta = async (ids, opsi, jadi) => { const G = []; for (let i = 0; i < ids.length; i += 40) G.push(ids.slice(i, i + 40)); await Promise.all([0, 1, 2].map(async () => { while (G.length) { const j = await ambil(API({ ...opsi, pageids: G.shift().join('|') }), sig); for (const p of j.query?.pages || []) { const x = jadi(p); if (x) M.set(p.pageid, x); } } })); };
   await Promise.all([minta([...new Set(foto)], { prop: 'imageinfo', ...IIFOTO }, jadiFoto), minta([...new Set(video)], VI, jadiVideo)]); return M;
 }
 export async function cariVideo(q, hal = 1, sig, topik = '') {
@@ -43,12 +43,12 @@ export async function cariFoto(q, hal = 1, sig, manual = false, topik = '') {
   L.dekat = dekat; return L;
 }
 /* foto dijadikan cetakan berbingkai putih supaya cocok dengan gaya kliping */
-export async function ambilFoto(x) {
+export async function ambilFoto(x, maks) {
   let b; for (const u of x.besar) try { const r = await fetch(u); if (r.ok) { b = await createImageBitmap(await r.blob()); break; } } catch {}
   if (!b) throw new Error('Foto ini gagal diunduh. Pilih yang lain.');
-  return cetak(b);
+  return cetak(b, maks);
 }
-export function cetak(b) { const k = Math.min(1, 860 / Math.max(b.width, b.height)), w = Math.round(b.width * k), h = Math.round(b.height * k), t = Math.round(Math.max(w, h) * .028), c = document.createElement('canvas'); c.tepi = t; c.width = w + t * 2; c.height = h + t * 2; const g = c.getContext('2d'); g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, t, t, w, h); return c; }
+export function cetak(b, maks = 1280) { const k = Math.min(1, maks / Math.max(b.width, b.height)), w = Math.round(b.width * k), h = Math.round(b.height * k), t = Math.round(Math.max(w, h) * .028), c = document.createElement('canvas'); c.tepi = t; c.width = w + t * 2; c.height = h + t * 2; const g = c.getContext('2d'); g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, t, t, w, h); return c; }
 export const kredit = f => `"${f.judul}" oleh ${f.oleh}, ${f.lis}${f.tautan ? ', ' + f.tautan : ''}`;
 /* pilih otomatis: judul atau tandanya harus benar-benar memuat kata yang dicari, belum dipakai, dan cukup besar.
    Nama depan umum yang berdiri sendiri dilewati, supaya yang terpasang bukan foto orang lain. */
