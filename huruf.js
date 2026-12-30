@@ -1,11 +1,11 @@
 /* Efek untuk kata kunci, ditiru dari gaya yang sedang ramai di TikTok dan Reels: mata ikan, isi foto, stabilo, huruf kliping, krom, dan lainnya.
    Semua dihitung dari waktu, tanpa angka acak yang berubah, supaya pratinjau sama dengan hasil ekspor. */
-import { W, H, mk, sprite, adv, fstr } from './engine.js';
+import { W, H, mk, sprite, adv, fstr } from './engine.js'; import { melesat, mengabur } from './motion.js';
 const PI2 = Math.PI * 2, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, eo = (x, p = 3) => 1 - (1 - cl(x)) ** p;
 export const ak = (a, b = 0) => { const v = Math.sin(a * 91.7 + b * 47.3 + 3.1) * 43758.5453; return v - Math.floor(v); };
 /* pegas: melewati tujuan sedikit lalu diam */
 export const pegas = (e, f = 2.6, d = 7) => e <= 0 ? 0 : 1 - Math.exp(-d * e) * Math.cos(f * PI2 * e);
-export const KUNCI = { stabilo: 'Stabilo', lingkar: 'Dilingkari', ketik: 'Mesin tik', glitch: 'Glitch', gema: 'Gema garis', ikan: 'Mata ikan', neon: 'Neon', ransom: 'Huruf kliping', krom: 'Krom', isi: 'Isi foto' };
+export const KUNCI = { stabilo: 'Stabilo', lingkar: 'Dilingkari', ketik: 'Mesin tik', glitch: 'Glitch', gema: 'Gema garis', ikan: 'Mata ikan', neon: 'Neon', ransom: 'Huruf kliping', krom: 'Krom', isi: 'Isi foto', terbang: 'Melesat', hitung: 'Angka menghitung', kabur: 'Huruf mengabur' };
 const tmp = {}; const T = (n, w, h) => { w = Math.max(1, Math.ceil(w)); h = Math.max(1, Math.ceil(h)); let c = tmp[n]; if (!c) c = tmp[n] = mk(w, h); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height); return [c, x]; };
 const terangkah = h => { h = h.replace('#', ''); const v = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); return v[0] * .299 + v[1] * .587 + v[2] * .114 > 145; };
 /* huruf bergaris luar saja */
@@ -48,5 +48,6 @@ const F = {
   /* huruf menjadi jendela ke fotonya */
   isi(x, k) { if (!k.A || k.A.svg) return F.gema(x, k); const S = k.it.s, s = sprite(k.it.t, k.font, S, k.track, '#ffffff'), z = 1 + .16 * k.t * .3, c = terisi(s, (y, w, h) => { const A = k.A, r = w / h; let cw = A.sw, ch = cw / r; if (ch > A.sh) { ch = A.sh; cw = ch * r; } cw /= z; ch /= z; y.imageSmoothingQuality = 'high'; y.drawImage(A.img, A.sx + (A.sw - cw) / 2, A.sy + (A.sh - ch) * (.36 + .08 * Math.sin(k.t * .8)), cw, ch, 0, 0, w, h); y.globalCompositeOperation = 'source-atop'; y.globalAlpha = k.foto ? .5 : .16; y.fillStyle = k.foto ? k.kc : '#ffffff'; y.fillRect(0, 0, w, h); }); const a = eo(k.p, 2); taruh(x, sprite(k.it.t, k.font, S, k.track, '#000000', Math.round(S * .06)), k.it.x + 3, k.it.y + 8, .45 * a); taruh(x, garis(k.it.t, k.font, S, k.track, k.kc, Math.max(3, S * .022)), k.it.x, k.it.y, a); taruhP(x, c, k.it.x, k.it.y, a); }
 };
+Object.assign(F, { terbang: (x, k) => melesat(x, k.it, k.font, k.track, k.kc, k.e, { tetap: 1, bayang: k.gelap || k.foto ? 1 : 0 }), hitung: (x, k) => melesat(x, k.it, k.font, k.track, k.kc, k.e, { lama: 1.7, bayang: k.gelap || k.foto ? 1 : 0 }), kabur: (x, k) => mengabur(x, k.it, k.font, k.track, k.kc, k.e, .05) });
 export const kunciFx = (nama, x, k) => { const f = F[nama]; if (!f) return false; f(x, k); return true; };
 export { taruh, terangkah, T as TH };

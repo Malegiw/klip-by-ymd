@@ -60,6 +60,7 @@ export class Tracks {
     if (d.peaks) this.wave(R, 0, d.peaks.dur, d.peaks, 0); for (const p of d.picks || []) R('potong', p.a, p.b, { t: d.picks.length < 30 ? String(p.n) : '' });
   }
   clip(R, d, a, z) {
+    const b0 = d.TL[0]?.t0 || 0; if (b0 > .05) { for (const id of ['gambar', 'grafis', 'musik']) R(id, 0, b0, { t: 'pembuka' }); }
     const { scenes: S, TL } = d; S.forEach((s, i) => {
       const t0 = TL[i].t0, t1 = t0 + TL[i].d; if (t1 < a || t0 > z) return; const D = q => t0 + cl(q - s.a, 0, TL[i].d), on = i === d.sel, k = Math.min(s.key[0], s.words.length - 1), k2 = Math.min(s.key[1], s.words.length - 1);
       if (on && d.mode !== 'susun') { const X = this.X(t0); this.x.fillStyle = 'rgba(255,255,255,.09)'; this.x.fillRect(X, 18, TL[i].d * this.px, this.H); }

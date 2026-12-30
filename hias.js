@@ -2,6 +2,7 @@
    Disimpan di P.lbl[template][kunci]: teks pengganti, atau false bila disembunyikan. Deretan # menjadi nomor adegan. */
 const J = 'judul klip';
 export const HIAS = {
+  motion: { a: ['Tengah atas', '', J] },
   dokumenter: { a: ['Kiri atas', 'ARSIP ###'], b: ['Kanan atas', '', J] },
   majalah: { m: ['Nama majalah', '', 'kata pertama judul'], a: ['Edisi', 'EDISI #'], b: ['Baris kanan', '', J], k: ['Kode batang', '2 0 2 6 1 2'] },
   kamera: { a: ['Kiri atas', 'REC'], n: ['Mode pita', 'SP  HI8'], w: ['Penghitung waktu', '', 'berjalan sendiri'], t: ['Tanggal', '', 'tanggal hari ini'] },

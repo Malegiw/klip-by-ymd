@@ -1,6 +1,6 @@
 /* Klip by YMD: mesin gambar. Semua koordinat memakai kanvas logis 1080 x 1920. */
 import { EFEK, efekDepan, efekKilat, guncang, lembarTerbakar } from './efek.js';
-import { GAYA, adeganGaya, polesGaya } from './gaya.js'; import { hias, catatHias } from './hias.js'; import { KUNCI, kunciFx, terangkah } from './huruf.js'; import { poles, transisi, campur, LAMA } from './editor.js';
+import { GAYA, adeganGaya, polesGaya } from './gaya.js'; import { hias, catatHias } from './hias.js'; import { KUNCI, kunciFx, terangkah } from './huruf.js'; import { poles, transisi, campur, LAMA, setAksen } from './editor.js'; import { lamaBuka, gambarPembuka } from './pembuka.js'; import { MOTION } from './motion.js';
 export const W = 1080, H = 1920, FPS = 30, TR = .27;
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 const pr = (t, a, b) => cl((t - a) / (b - a));
@@ -28,7 +28,7 @@ export const THEMES = {
     bg: { terang: { bg: '#ffffff', ink: '#17130f' }, gelap: { bg: '#1d1a4a', ink: '#ffffff' }, aksen: { bg: '#ff4a1c', ink: '#17130f' } }, accent: '#ff4a1c', foto: 'warna', roll: ['#ff4a1c', '#ffc21a', '#2fb9a0', '#ff9fc4', '#7c8cff'], tr: 'blok', sw: [['putih','#ffffff'],['jingga','#ff4a1c'],['kuning','#ffc21a'],['ungu','#1d1a4a']], grain: .03 }
 };
 /* template baru lebih dulu, lalu enam template pertama */
-{ const lama = { ...THEMES }; for (const k in lama) delete THEMES[k]; Object.assign(THEMES, GAYA, lama); }
+{ const lama = { ...THEMES }; for (const k in lama) delete THEMES[k]; MOTION.baru = 1; MOTION.foto = 'warna'; GAYA.motion = MOTION; Object.assign(THEMES, { motion: MOTION }, GAYA, lama); }
 export const LAYOUTS = { orang: 'Pembicara', foto: 'Bingkai', penuh: 'Layar penuh', gambar: 'Gambar', kata: 'Kata saja' };
 /* animasi kertas untuk seluruh klip: gerak patah-patah 12 gambar per detik, guntingan, lipatan, remasan, sobekan */
 export const KERTAS = { '': 'Mati', stop: 'Stop motion', lipat: 'Lipat', remas: 'Remas', sobek: 'Sobek', bakar: 'Bakar' };
@@ -330,7 +330,9 @@ function header(x, P, th, tid, bgk, pal, idx, l, hit) {
 /* ---------- garis waktu ---------- */
 /* tempo: jeda sesudah kalimat selesai dan lama tampil paling singkat. v = bagian yang bersuara, d = seluruhnya. Klip dari video tidak diberi jeda, supaya gambarnya tidak membeku */
 export const TEMPO = { cepat: 'Cepat', sedang: 'Sedang', santai: 'Santai' }; const JEDA = { sedang: { akhir: .32, koma: .12, min: 1.9, tr: 1.35 }, santai: { akhir: .6, koma: .24, min: 2.6, tr: 1.75 } };
-export function timeline(P) { let t = 0; const J = P.video ? null : JEDA[P.tempo], n = P.scenes.length, T = P.scenes.map((s, i) => { const v = s.b - s.a, w = s.words.at(-1)?.w || '', h = !J ? 0 : i === n - 1 ? Math.max(.7, J.min - v) : /[.?!…]["”']?$/.test(w) ? Math.max(J.akhir, Math.min(1.1, J.min - v)) : /[,;:]$/.test(w) ? J.koma : 0, r = { t0: t, d: v + h, v }; t += r.d; return r; }); T.total = t; T.tr = J?.tr || 1; return T; }
+/* transisi bawaan template: satu nama, atau daftar yang dipakai bergantian */
+export const trTema = (P, i) => { const t = THEMES[P.theme]?.tr; return Array.isArray(t) ? t[i % t.length] : t || ''; };
+export function timeline(P) { let t = lamaBuka(P); const J = P.video ? null : JEDA[P.tempo], n = P.scenes.length, T = P.scenes.map((s, i) => { const v = s.b - s.a, w = s.words.at(-1)?.w || '', h = !J ? 0 : i === n - 1 ? Math.max(.7, J.min - v) : /[.?!…]["”']?$/.test(w) ? Math.max(J.akhir, Math.min(1.1, J.min - v)) : /[,;:]$/.test(w) ? J.koma : 0, r = { t0: t, d: v + h, v }; t += r.d; return r; }); T.total = t; T.tr = J?.tr || 1; return T; }
 export function locate(TL, t) { for (let i = 0; i < TL.length; i++) if (t < TL[i].t0 + TL[i].d || i === TL.length - 1) return i; return 0; }
 
 export class Renderer {
@@ -341,8 +343,9 @@ export class Renderer {
     if (!still && i === this.last + 1 && t - this.t < .4 && t > this.t) { this.snap ||= mk(this.c.width, this.c.height); const s = this.snap.getContext('2d'); s.setTransform(1, 0, 0, 1, 0, 0); s.drawImage(this.c, 0, 0); this.sv = i; }
     else if (i !== this.last) this.sv = -1;
     this.last = i; this.t = t; this.fi++;
-    x.setTransform(k, 0, 0, k, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-    const nT = P.trans === 'campur' ? campur(i, [...String(P.id || '')].reduce((a, c) => a + c.charCodeAt(0), 0)) : P.trans || '', K = P.kertas && KERTAS[P.kertas] ? P.kertas : '', bakar = K === 'bakar' || nT === 'bakar' || ['api', 'ledak'].includes(P.scenes[i - 1]?.efek), namaT = nT || (K && K !== 'stop' ? '' : THEMES[P.theme].tr), TRk = Math.min(TL[i].d * .6, (bakar ? .75 : K && K !== 'stop' && !nT ? .5 : TR * (LAMA[namaT] || (['lipat', 'remas', 'sobek'].includes(namaT) ? 1.85 : 1))) * (bakar ? 1 : TL.tr || 1)), st = Math.floor(lt * KFPS + .001), sc = P.scenes[i], ef = EFEK[sc.efek] ? sc.efek : '', kk = cl(sc.key?.[0] ?? sc.words.length - 1, 0, sc.words.length - 1), tk = Math.max(0, sc.words[kk].a - sc.a - .04), tb = Math.max(.15, Math.min(tk + .5, TL[i].d - .8)), l0 = K && !still ? Math.min(TL[i].d - .001, (st + .5) / KFPS) : lt, lq = ef === 'beku' ? Math.min(l0, tb) : l0;
+    x.setTransform(k, 0, 0, k, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; setAksen(P.accent || THEMES[P.theme].accent);
+    if (lt < 0) { this.sv = -1; this.hit = {}; gambarPembuka(x, P, t, arts, y => { drawScene(y, P, 0, 0, null, arts, { hit: {}, t0: TL[0].t0, d: TL[0].d }); footer(y, P, 0, null, {}); }); return; }
+    const nT = P.trans === 'campur' ? campur(i, [...String(P.id || '')].reduce((a, c) => a + c.charCodeAt(0), 0)) : P.trans || '', K = P.kertas && KERTAS[P.kertas] ? P.kertas : '', bakar = K === 'bakar' || nT === 'bakar' || ['api', 'ledak'].includes(P.scenes[i - 1]?.efek), namaT = nT || (K && K !== 'stop' ? '' : trTema(P, i)), TRk = Math.min(TL[i].d * .6, (bakar ? .75 : K && K !== 'stop' && !nT ? .5 : TR * (LAMA[namaT] || (['lipat', 'remas', 'sobek'].includes(namaT) ? 1.85 : 1))) * (bakar ? 1 : TL.tr || 1)), st = Math.floor(lt * KFPS + .001), sc = P.scenes[i], ef = EFEK[sc.efek] ? sc.efek : '', kk = cl(sc.key?.[0] ?? sc.words.length - 1, 0, sc.words.length - 1), tk = Math.max(0, sc.words[kk].a - sc.a - .04), tb = Math.max(.15, Math.min(tk + .5, TL[i].d - .8)), l0 = K && !still ? Math.min(TL[i].d - .001, (st + .5) / KFPS) : lt, lq = ef === 'beku' ? Math.min(l0, tb) : l0;
     drawScene(x, P, i, lq, src, arts, { hit: this.hit = {}, t0: TL[i].t0, d: TL[i].d });
     footer(x, P, i, src, this.hit); // sebelum transisi, supaya ikut lembarnya dan tidak tampak dobel
     if (ef) poles(ef, x, this.c.width, this.c.height, { t: l0, tk, tb, d: TL[i].d, i, g: TL[i].t0 + lt, cx: (this.hit.vis?.cx || 540) / W, cy: Math.min(.68, (this.hit.vis?.cy || 1050) / H) }); if (THEMES[P.theme].poles) polesGaya(THEMES[P.theme].poles, x, this.c.width, this.c.height, TL[i].t0 + lt);
@@ -351,7 +354,7 @@ export class Renderer {
     const g = THEMES[P.theme].grain; if (g) { x.save(); x.globalCompositeOperation = 'overlay'; x.globalAlpha = g; x.imageSmoothingEnabled = true; x.drawImage(noises()[this.fi % 4], 0, 0, W, H); x.restore(); }
   }
   trans(P, i, p, K = '', st = 0, nT = '') {
-    const x = this.x, w = this.c.width, h = this.c.height, tr = K === 'sobek' ? 'sobek' : ['lipat', 'remas', 'bakar'].includes(K) ? K : nT || THEMES[P.theme].tr; this.cur ||= mk(w, h); const cx = this.cur.getContext('2d'); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(this.c, 0, 0);
+    const x = this.x, w = this.c.width, h = this.c.height, tr = K === 'sobek' ? 'sobek' : ['lipat', 'remas', 'bakar'].includes(K) ? K : nT || trTema(P, i); this.cur ||= mk(w, h); const cx = this.cur.getContext('2d'); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(this.c, 0, 0);
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); const q = eio(p), v = eio(Math.min(1, p + .07)) - eio(Math.max(0, p - .07)), vert = i % 2 === 0, S = vert ? h : w;
     if (transisi(tr, x, this.snap, this.cur, w, h, p, i)) { x.restore(); return; }
     if (tr === 'sapu' || tr === 'geser') {
