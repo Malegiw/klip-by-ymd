@@ -21,11 +21,15 @@ Kode Klip by YMD ditulis sendiri. File berikut berasal dari pihak lain dan ikut 
 
 ## Huruf (`font/`)
 
-Subset Latin dari Fontsource, tidak diubah. SIL Open Font License 1.1: Anton, Barlow, Caveat, Geist Mono, IBM Plex Sans Condensed, Instrument Serif, Inter Tight, Montserrat, Pirata One, Playfair Display, Rubik, Schibsted Grotesk, Unbounded, VT323. Hak cipta tiap huruf tertulis di file `licenses/OFL-1.1-*.txt`. Apache License 2.0: Special Elite (`licenses/Apache-2.0-special-elite.txt`).
+Subset Latin dari Fontsource, tidak diubah. SIL Open Font License 1.1: Anton, Barlow, Barlow Condensed, Big Shoulders Display, Bodoni Moda, Caprasimo, Caveat, Chango, Cormorant Garamond, Geist Mono, IBM Plex Sans Condensed, Instrument Serif, Inter Tight, Italiana, Jost, Montserrat, Pinyon Script, Pirata One, Playfair Display, Reenie Beanie, Rubik, Schibsted Grotesk, Titan One, Unbounded, VT323. Hak cipta tiap huruf tertulis di file `licenses/OFL-1.1-*.txt`. Apache License 2.0: Special Elite (`licenses/Apache-2.0-special-elite.txt`).
 
 ## Contoh (`contoh/`)
 
-- `kokoh.mp3` dan gambar `*.webp`: buatan sendiri, naskah sendiri, suara sintetis.
+- `kokoh.mp3`, `bola.webp`, `lembar.webp`, `menara.webp`, `patah.webp`, `rangka.webp`, `hutan.webp`: buatan sendiri, naskah sendiri, suara sintetis.
+- `kucing.webp`: foto Stefan van der Walt, CC0, dari paket contoh scikit-image.
+- `kopi.webp`: foto Rachel Michetti (Pikolo Espresso Bar), CC0, dari paket contoh scikit-image.
+- `roket.webp`: foto SpaceX, domain publik, dari paket contoh scikit-image.
+- `bunga.webp`: foto vultilion (https://www.flickr.com/photos/vultilion/6056698931/), CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), dari paket contoh scikit-learn, diubah ke WebP.
 - `gambar.js` dan `ikon/`: dibuat untuk app ini, bukan dari pihak lain.
 - `bulan.json` dan `bulan.mp3`: potongan pidato Presiden John F. Kennedy di Rice University, 12 September 1962. Pidato resmi pemerintah Amerika Serikat, domain publik. Gambar dan musiknya buatan sendiri.
 

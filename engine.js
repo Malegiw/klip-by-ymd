@@ -1,6 +1,6 @@
 /* Klip by YMD: mesin gambar. Semua koordinat memakai kanvas logis 1080 x 1920. */
-import { EFEK, efekDepan, efekKilat, guncang, lembarTerbakar } from './efek.js';
-import { GAYA, adeganGaya, polesGaya } from './gaya.js'; import { hias, catatHias } from './hias.js'; import { KUNCI, kunciFx, terangkah } from './huruf.js'; import { poles, transisi, campur, LAMA, setAksen } from './editor.js'; import { lamaBuka, gambarPembuka } from './pembuka.js'; import { MOTION } from './motion.js'; import { GAYA2 } from './gaya2.js';
+import { EFEK, DEPAN, KELOMPOK, efekDepan, efekKilat, guncang, lembarTerbakar } from './efek.js';
+import { GAYA, OLAH, adeganGaya, polesGaya } from './gaya.js'; import { hias, catatHias } from './hias.js'; import { KUNCI, kunciFx, terangkah } from './huruf.js'; import { poles, transisi, campur, LAMA, setAksen } from './editor.js'; import { lamaBuka, gambarPembuka } from './pembuka.js'; import { MOTION } from './motion.js'; import { GAYA2 } from './gaya2.js'; import { GAYA3 } from './gaya3.js'; import { OLAH3 } from './rasa.js'; import { TR3, NAMA_TR3, LAMA3, KEL_TR, PASANG3, DEPAN3, P3, NAMA_EF3, KEL_EF } from './gerak3.js'; import { R as TRF, P as PAKHIR, TRANSISI, PASANG } from './editor.js';
 export const W = 1080, H = 1920, FPS = 30, TR = .27;
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 const pr = (t, a, b) => cl((t - a) / (b - a));
@@ -28,7 +28,7 @@ export const THEMES = {
     bg: { terang: { bg: '#ffffff', ink: '#17130f' }, gelap: { bg: '#1d1a4a', ink: '#ffffff' }, aksen: { bg: '#ff4a1c', ink: '#17130f' } }, accent: '#ff4a1c', foto: 'warna', roll: ['#ff4a1c', '#ffc21a', '#2fb9a0', '#ff9fc4', '#7c8cff'], tr: 'blok', sw: [['putih','#ffffff'],['jingga','#ff4a1c'],['kuning','#ffc21a'],['ungu','#1d1a4a']], grain: .03 }
 };
 /* template baru lebih dulu, lalu enam template pertama */
-{ const lama = { ...THEMES }; for (const k in lama) delete THEMES[k]; MOTION.baru = 1; MOTION.foto = 'warna'; GAYA.motion = MOTION; for (const k in GAYA2) GAYA[k] = GAYA2[k]; Object.assign(THEMES, { motion: MOTION }, GAYA2, GAYA, lama); }
+{ const lama = { ...THEMES }; for (const k in lama) delete THEMES[k]; MOTION.baru = 1; MOTION.foto = 'warna'; GAYA.motion = MOTION; Object.assign(OLAH, OLAH3); Object.assign(TRF, TR3); Object.assign(TRANSISI, NAMA_TR3); Object.assign(LAMA, LAMA3); PASANG.push(...PASANG3); Object.assign(PAKHIR, P3); Object.assign(EFEK, NAMA_EF3); Object.assign(DEPAN, DEPAN3); Object.assign(KELOMPOK, KEL_EF); for (const k in GAYA3) { GAYA3[k].baru = 1; GAYA3[k].foto = 'warna'; } for (const Q of [GAYA3, GAYA2]) for (const k in Q) GAYA[k] = Q[k]; Object.assign(THEMES, GAYA3, { motion: MOTION }, GAYA2, GAYA, lama); }
 export const LAYOUTS = { orang: 'Pembicara', foto: 'Bingkai', penuh: 'Layar penuh', gambar: 'Gambar', kata: 'Kata saja' };
 /* animasi kertas untuk seluruh klip: gerak patah-patah 12 gambar per detik, guntingan, lipatan, remasan, sobekan */
 export const KERTAS = { '': 'Mati', stop: 'Stop motion', lipat: 'Lipat', remas: 'Remas', sobek: 'Sobek', bakar: 'Bakar' };
@@ -37,7 +37,7 @@ export const FX = { tegas: 'Tegas', ...KUNCI, potong: 'Terpotong', coret: 'Dicor
 export const POLA = { '': 'Bawaan', polos: 'Polos', gradasi: 'Gradasi', sorot: 'Lampu sorot', kotak: 'Kotak', titik: 'Titik', garis: 'Garis', sinar: 'Sinar', gelombang: 'Gelombang' };
 export const BGS = { terang: 'Terang', gelap: 'Gelap', aksen: 'Warna' };
 
-const FONTS = [['Inter Tight', 300], ['Inter Tight', 800], ['IBM Plex Sans Condensed', 300], ['IBM Plex Sans Condensed', 700], ['Playfair Display', 400, 'italic'], ['Playfair Display', 900], ['Anton', 400], ['Barlow', 300], ['Rubik', 300], ['Rubik', 900], ['Playfair Display', 900, 'italic'], ['Schibsted Grotesk', 400], ['Schibsted Grotesk', 500], ['Geist Mono', 400], ['Montserrat', 600], ['Montserrat', 900], ['Instrument Serif', 400], ['Instrument Serif', 400, 'italic'], ['VT323', 400], ['Special Elite', 400], ['Caveat', 700], ['Pirata One', 400], ['Unbounded', 800]];
+const FONTS = [['Inter Tight', 300], ['Inter Tight', 800], ['IBM Plex Sans Condensed', 300], ['IBM Plex Sans Condensed', 700], ['Playfair Display', 400, 'italic'], ['Playfair Display', 900], ['Anton', 400], ['Barlow', 300], ['Rubik', 300], ['Rubik', 900], ['Playfair Display', 900, 'italic'], ['Schibsted Grotesk', 400], ['Schibsted Grotesk', 500], ['Geist Mono', 400], ['Montserrat', 600], ['Montserrat', 900], ['Instrument Serif', 400], ['Instrument Serif', 400, 'italic'], ['VT323', 400], ['Special Elite', 400], ['Caveat', 700], ['Pirata One', 400], ['Unbounded', 800], ['Cormorant Garamond', 500, 'italic'], ['Cormorant Garamond', 400], ['Bodoni Moda', 500], ['Bodoni Moda', 500, 'italic'], ['Bodoni Moda', 800], ['Jost', 400], ['Pinyon Script', 400], ['Italiana', 400], ['Reenie Beanie', 400], ['Big Shoulders Display', 900], ['Barlow Condensed', 900, 'italic'], ['Barlow Condensed', 600], ['Chango', 400], ['Titan One', 400], ['Caprasimo', 400]];
 let fontsP;
 export function loadFonts() {
   return fontsP ||= Promise.all(FONTS.map(async ([f, w, s = 'normal']) => {
@@ -85,13 +85,13 @@ const lay = new Map();
 /* Susun teks satu adegan: baris ringan, kata kunci besar, baris ringan. */
 export function layoutText(sc, th, o) {
   const key = JSON.stringify([sc.words.map(w => w.w), sc.key, sc.fx === 'tumpuk', th.name, o]); let L = lay.get(key); if (L) return L;
-  const up = s => th.upper ? s.toUpperCase() : s, n = sc.words.length, k0 = cl(sc.key?.[0] ?? n - 1, 0, n - 1), k1 = cl(sc.key?.[1] ?? k0, k0, n - 1);
+  const up = s => th.upper ? s.toUpperCase() : s, upK = s => th.upper || th.upperS ? s.toUpperCase() : s, n = sc.words.length, k0 = cl(sc.key?.[0] ?? n - 1, 0, n - 1), k1 = cl(sc.key?.[1] ?? k0, k0, n - 1);
   const X0 = o.x, WI = o.w;
   const build = (S, KS) => {
     const items = []; let y = 0;
     const lines = (from, to) => {
-      let x = 0; const sp = S * .24, st = items.length; let ln = 0;
-      for (let i = from; i <= to; i++) { const t = up(sc.words[i].w), w = adv(t, th.small, S, th.trackS).w; if (x && x + w > WI) { x = 0; ln++; } items.push({ i, t, x, y: y + (ln + 1) * S * 1.12 - S * .16, s: S, w }); x += w + sp; }
+      let x = 0; const sp = S * (.24 + Math.max(0, th.trackS) * 1.1), st = items.length; let ln = 0;
+      for (let i = from; i <= to; i++) { const t = upK(sc.words[i].w), w = adv(t, th.small, S, th.trackS).w; if (x && x + w > WI) { x = 0; ln++; } items.push({ i, t, x, y: y + (ln + 1) * S * 1.12 - S * .16, s: S, w }); x += w + sp; }
       if (to >= from) y += (ln + 1) * S * 1.12;
     };
     lines(0, k0 - 1);
@@ -107,7 +107,7 @@ export function layoutText(sc, th, o) {
   let S = o.S, KS = Math.min(th.size, o.K), r;
   for (let q = 0; q < 14; q++) { r = build(S, KS); if (r.h <= o.h) break; S *= .92; KS *= .92; }
   const y0 = o.va === 'mid' ? o.y + (o.h - r.h) / 2 : o.va === 'bot' ? o.y + o.h - r.h : o.y;
-  if (th.center) { const by = new Map(); for (const it of r.items) { const q = by.get(it.y) || [1e9, 0]; const iw = it.key ? adv(it.t, th.big, it.s, th.track).w : it.w; by.set(it.y, [Math.min(q[0], it.x), Math.max(q[1], it.x + iw)]); } for (const it of r.items) { const [a, b] = by.get(it.y); it.cx = (WI - (b - a)) / 2 - a; } for (const it of r.items) it.x += it.cx; }
+  if (th.center || o.center) { const by = new Map(); for (const it of r.items) { const q = by.get(it.y) || [1e9, 0]; const iw = it.key ? adv(it.t, th.big, it.s, th.track).w : it.w; by.set(it.y, [Math.min(q[0], it.x), Math.max(q[1], it.x + iw)]); } for (const it of r.items) { const [a, b] = by.get(it.y); it.cx = (WI - (b - a)) / 2 - a; } for (const it of r.items) it.x += it.cx; }
   for (const it of r.items) { it.s = Math.round(it.s); it.x += X0; it.y += y0; }
   L = { items: r.items, top: y0, bot: y0 + r.h, ks: r.ks, x0: Math.min(...r.items.map(i => i.x)), x1: Math.max(...r.items.map(i => i.x + adv(i.t, i.key ? th.big : th.small, i.s, i.key ? th.track : th.trackS).w)) }; if (lay.size > 600) lay.clear(); lay.set(key, L); return L;
 }
@@ -117,7 +117,7 @@ const bgc = new Map(); let noise;
 export function rnd(seed) { let s = seed >>> 0 || 1; return () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 >>> 0, ((s ^ s >>> 13) >>> 0) / 4294967296); }
 function noises() {
   if (noise) return noise; noise = [];
-  for (let k = 0; k < 4; k++) { const c = mk(270, 480), x = c.getContext('2d'), d = x.createImageData(270, 480), r = rnd(k * 97 + 5); for (let i = 0; i < d.data.length; i += 4) { const v = r() * 255 | 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); noise.push(c); }
+  for (let k = 0; k < 4; k++) { const c = mk(540, 960), x = c.getContext('2d'), d = x.createImageData(540, 960), r = rnd(k * 97 + 5); for (let i = 0; i < d.data.length; i += 4) { const v = (r() + r() + r()) * 85 | 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); noise.push(c); }
   return noise;
 }
 const kontras = (a, b) => { const f = h => { const v = [0, 2, 4].map(i => parseInt(h.replace('#', '').slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, p = f(a), q = f(b); return (Math.max(p, q) + .05) / (Math.min(p, q) + .05); };

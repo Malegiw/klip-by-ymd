@@ -10,7 +10,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **115 gambar bawaan**: digambar oleh Claude, dicocokkan dengan kata yang diucapkan (Indonesia dan Inggris), dan warnanya mengikuti tema. Bisa dicari dan diganti per adegan.
 - **Copyright**: tulisan "© 2026 by YMD" di setiap video, bisa diganti atau disembunyikan di Teks, dan pilihannya diingat.
 - **Bisa dipasang**: di iPhone dan iPad lewat Safari, Bagikan, Tambah ke Layar Utama. Setelah dibuka sekali, app jalan tanpa internet.
-- **40 template**: motion (terowongan cincin, spiral, kartu mengitari kata, layar ponsel, mosaik), kartu holo, pelacak, dither, kamera termal, korsel 3D, lirik, pencarian, notifikasi, papan jadwal, peta, gim piksel, tipografi, siaran, papan tulis, cairan, sinema, dokumenter, caption viral, teks di belakang orang, majalah, jurnal tempel, handycam, komputer jadul, kaca buram, siber, rol film, dua warna, malam neon, bento, galeri, papan bukti, komik, obrolan, dan enam gaya kertas pertama. Bisa diganti kapan saja.
+- **58 template, dipilah menurut suasana**: aesthetic (senja, foto instan, editorial, dua mimpi, prangko), horor (senter, kaset terkutuk, kamar merah, goresan, kabut), aksi (trailer, laju, impak, arena), komedi (zoom dramatis, kartun 1930, stiker, sitkom 90), lalu motion (terowongan cincin, spiral, kartu mengitari kata, layar ponsel, mosaik), kartu holo, pelacak, dither, kamera termal, korsel 3D, lirik, pencarian, notifikasi, papan jadwal, peta, gim piksel, tipografi, siaran, papan tulis, cairan, sinema, dokumenter, caption viral, teks di belakang orang, majalah, jurnal tempel, handycam, komputer jadul, kaca buram, siber, rol film, dua warna, malam neon, bento, galeri, papan bukti, komik, obrolan, dan enam gaya kertas pertama. Bisa diganti kapan saja.
 - **Latar yang bisa diubah**: warna latar tiap template untuk semua adegan atau satu adegan saja, pola latar, dan warna aksen. Warna tulisannya menyesuaikan sendiri supaya tetap terbaca.
 - **Tulisan hiasan**: tulisan bawaan template seperti ARSIP 001, REC, atau EDISI 1 bisa diganti atau disembunyikan di Teks > Label, atau dengan mengetuknya di pratinjau.
 - **Versi baru**: diberitahukan di dalam app, dan proyek yang terbuka dibuka lagi sesudah dimuat.
@@ -23,9 +23,9 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Editor**: teks, urutan, potongan, warna, gerak, gambar, musik dan efek suara, dengan urungkan dan ulangi.
 - **Warna foto**: warna asli atau ikut tema, per adegan atau sekaligus semua.
 - **Pembuka rakitan studio**: 3,5 atau 6 detik sebelum adegan pertama. Klipnya terlihat dirakit di meja edit oleh para agen, lalu tersedot dan pecah menjadi adegan pertama. Gambarnya diambil dari adegan klip itu sendiri. Ada di Grafis > Pembuka.
-- **44 efek adegan**: motion grafis (gelombang cincin, ledakan kapsul, busur cahaya, pita partikel, kursor agen, serpihan layar), alam dan aksi (api, ledakan, meteor, portal, petir, kabut), gerak editor (zoom hentak, bekukan foto, kaca pecah, lebur debu, cermin), serta kamera dan layar (VHS, film 8 mm, CCTV, hologram, termal, kode ASCII). Suaranya ikut, dipasang otomatis menurut kata atau dipilih per adegan. Api, ledakan dan asap memakai rangkaian bingkai simulasi Houdini (Unity Labs, CC0).
+- **63 efek adegan**: aesthetic (cahaya senja, bayangan jendela, bokeh, kelopak bunga, prisma), horor (senter, lampu kedip, cakaran, akar merayap, kaset rusak), aksi (bingkai benturan, garis fokus, bara, jejak laju), komedi (zoom dramatis, garis kaget, pusing, kenyal, sedih mendadak), motion grafis (gelombang cincin, ledakan kapsul, busur cahaya, pita partikel, kursor agen, serpihan layar), alam dan aksi (api, ledakan, meteor, portal, petir, kabut), gerak editor (zoom hentak, bekukan foto, kaca pecah, lebur debu, cermin), serta kamera dan layar (VHS, film 8 mm, CCTV, hologram, termal, kode ASCII). Suaranya ikut, dipasang otomatis menurut kata atau dipilih per adegan. Api, ledakan dan asap memakai rangkaian bingkai simulasi Houdini (Unity Labs, CC0).
 - **Gaya kata kunci**: stabilo, dilingkari, mesin tik, glitch, gema garis, mata ikan, neon, huruf kliping, krom, isi foto, melesat, angka menghitung, huruf mengabur, dan lainnya.
-- **25 transisi**: terowongan cincin, serpihan, pusaran, whip pan, zoom tembus, kaca pecah, cahaya bocor, kubus 3D, rol film, tinta, dan lainnya, atau campuran otomatis.
+- **40 transisi**: mekar cahaya, larut lembut, tarikan sutra, balik halaman, tirai, lampu padam, statis TV, akar merayap, kedipan mata, hantaman, tebasan, panel melesat, iris kartun, memantul, bintang, terowongan cincin, serpihan, pusaran, whip pan, zoom tembus, kaca pecah, cahaya bocor, kubus 3D, rol film, tinta, dan lainnya, atau campuran otomatis.
 - **Tempo perpindahan**: cepat, sedang, atau santai, dengan jeda sesudah kalimat selesai.
 - **Animasi kertas**: stop motion, lipat, remas, sobek, atau bakar untuk seluruh klip, lengkap dengan suara gemerisiknya.
 - **Musik**: bawaan aplikasi, lagu sendiri (MP3, M4A, WAV), atau dibuat ElevenLabs mengikuti alur cerita. Volume musik, suara, dan efek diatur terpisah, dan musik mengecil sendiri saat ada suara.
@@ -60,7 +60,9 @@ engine.js, konsol.js          gambar klip, tema, gerak, dan lini masa
 ai.js, kunci.js               pemilih momen (otomatis dan Claude), kunci API dan ElevenLabs
 cerita.js, foto.js, pexels.js mencocokkan cerita, lalu mencari foto dan video
 pilihan.js                    foto dan video pilihan menurut kata
-gaya.js, hias.js, huruf.js    template, tulisan hiasannya, dan gaya kata kunci
+gaya*.js, hias.js, huruf.js   template, tulisan hiasannya, dan gaya kata kunci
+rasa.js                       olahan warna, cahaya, tekstur, dan huruf bertekstur untuk template suasana
+gerak3.js, lagu.js            transisi dan efek per suasana, musik bawaan per suasana
 efek.js, editor.js, vfx/      efek adegan, transisi, dan lembar bingkai nyatanya
 gambar.js                     115 gambar bawaan dan pencocokan kata
 media.js, ml-worker.js        baca file, transkripsi, potong orang, ekspor MP4
