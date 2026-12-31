@@ -1,6 +1,6 @@
 /* Klip by YMD: mesin gambar. Semua koordinat memakai kanvas logis 1080 x 1920. */
 import { EFEK, efekDepan, efekKilat, guncang, lembarTerbakar } from './efek.js';
-import { GAYA, adeganGaya, polesGaya } from './gaya.js'; import { hias, catatHias } from './hias.js'; import { KUNCI, kunciFx, terangkah } from './huruf.js'; import { poles, transisi, campur, LAMA, setAksen } from './editor.js'; import { lamaBuka, gambarPembuka } from './pembuka.js'; import { MOTION } from './motion.js';
+import { GAYA, adeganGaya, polesGaya } from './gaya.js'; import { hias, catatHias } from './hias.js'; import { KUNCI, kunciFx, terangkah } from './huruf.js'; import { poles, transisi, campur, LAMA, setAksen } from './editor.js'; import { lamaBuka, gambarPembuka } from './pembuka.js'; import { MOTION } from './motion.js'; import { GAYA2 } from './gaya2.js';
 export const W = 1080, H = 1920, FPS = 30, TR = .27;
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 const pr = (t, a, b) => cl((t - a) / (b - a));
@@ -28,7 +28,7 @@ export const THEMES = {
     bg: { terang: { bg: '#ffffff', ink: '#17130f' }, gelap: { bg: '#1d1a4a', ink: '#ffffff' }, aksen: { bg: '#ff4a1c', ink: '#17130f' } }, accent: '#ff4a1c', foto: 'warna', roll: ['#ff4a1c', '#ffc21a', '#2fb9a0', '#ff9fc4', '#7c8cff'], tr: 'blok', sw: [['putih','#ffffff'],['jingga','#ff4a1c'],['kuning','#ffc21a'],['ungu','#1d1a4a']], grain: .03 }
 };
 /* template baru lebih dulu, lalu enam template pertama */
-{ const lama = { ...THEMES }; for (const k in lama) delete THEMES[k]; MOTION.baru = 1; MOTION.foto = 'warna'; GAYA.motion = MOTION; Object.assign(THEMES, { motion: MOTION }, GAYA, lama); }
+{ const lama = { ...THEMES }; for (const k in lama) delete THEMES[k]; MOTION.baru = 1; MOTION.foto = 'warna'; GAYA.motion = MOTION; for (const k in GAYA2) GAYA[k] = GAYA2[k]; Object.assign(THEMES, { motion: MOTION }, GAYA2, GAYA, lama); }
 export const LAYOUTS = { orang: 'Pembicara', foto: 'Bingkai', penuh: 'Layar penuh', gambar: 'Gambar', kata: 'Kata saja' };
 /* animasi kertas untuk seluruh klip: gerak patah-patah 12 gambar per detik, guntingan, lipatan, remasan, sobekan */
 export const KERTAS = { '': 'Mati', stop: 'Stop motion', lipat: 'Lipat', remas: 'Remas', sobek: 'Sobek', bakar: 'Bakar' };

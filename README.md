@@ -10,7 +10,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **115 gambar bawaan**: digambar oleh Claude, dicocokkan dengan kata yang diucapkan (Indonesia dan Inggris), dan warnanya mengikuti tema. Bisa dicari dan diganti per adegan.
 - **Copyright**: tulisan "© 2026 by YMD" di setiap video, bisa diganti atau disembunyikan di Teks, dan pilihannya diingat.
 - **Bisa dipasang**: di iPhone dan iPad lewat Safari, Bagikan, Tambah ke Layar Utama. Setelah dibuka sekali, app jalan tanpa internet.
-- **25 template**: motion (terowongan cincin, spiral, kartu mengitari kata, layar ponsel, mosaik), sinema, dokumenter, caption viral, teks di belakang orang, majalah, jurnal tempel, handycam, komputer jadul, kaca buram, siber, rol film, dua warna, malam neon, bento, galeri, papan bukti, komik, obrolan, dan enam gaya kertas pertama. Bisa diganti kapan saja.
+- **40 template**: motion (terowongan cincin, spiral, kartu mengitari kata, layar ponsel, mosaik), kartu holo, pelacak, dither, kamera termal, korsel 3D, lirik, pencarian, notifikasi, papan jadwal, peta, gim piksel, tipografi, siaran, papan tulis, cairan, sinema, dokumenter, caption viral, teks di belakang orang, majalah, jurnal tempel, handycam, komputer jadul, kaca buram, siber, rol film, dua warna, malam neon, bento, galeri, papan bukti, komik, obrolan, dan enam gaya kertas pertama. Bisa diganti kapan saja.
 - **Latar yang bisa diubah**: warna latar tiap template untuk semua adegan atau satu adegan saja, pola latar, dan warna aksen. Warna tulisannya menyesuaikan sendiri supaya tetap terbaca.
 - **Tulisan hiasan**: tulisan bawaan template seperti ARSIP 001, REC, atau EDISI 1 bisa diganti atau disembunyikan di Teks > Label, atau dengan mengetuknya di pratinjau.
 - **Versi baru**: diberitahukan di dalam app, dan proyek yang terbuka dibuka lagi sesudah dimuat.
@@ -29,7 +29,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Tempo perpindahan**: cepat, sedang, atau santai, dengan jeda sesudah kalimat selesai.
 - **Animasi kertas**: stop motion, lipat, remas, sobek, atau bakar untuk seluruh klip, lengkap dengan suara gemerisiknya.
 - **Musik**: bawaan aplikasi, lagu sendiri (MP3, M4A, WAV), atau dibuat ElevenLabs mengikuti alur cerita. Volume musik, suara, dan efek diatur terpisah, dan musik mengecil sendiri saat ada suara.
-- **Narasi**: pasang file suara, atau buat langsung dari akun ElevenLabs. Kata di layar mengikuti waktu suaranya. Suara kloningan milikmu sendiri tampil paling atas dan langsung dipakai.
+- **Narasi**: pasang file suara, atau buat langsung dari akun ElevenLabs. Suaranya bisa diulang untuk satu adegan saja atau untuk semua adegan. Kata di layar mengikuti waktu suaranya. Suara kloningan milikmu sendiri tampil paling atas dan langsung dipakai.
 - **Transkripsi di perangkat**: suara dibaca Whisper di browser. File video tidak dikirim ke mana pun.
 - **Ekspor MP4**: 720×1280 atau 1080×1920, H.264 dan AAC.
 

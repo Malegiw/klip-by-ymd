@@ -31,8 +31,9 @@ async function el(path, o = {}) {
 }
 let voicesP; export const suara = () => voicesP ||= el('/v2/voices?page_size=100&include_total_count=false').then(j => (j.voices || []).map(v => ({ id: v.voice_id, name: v.name, lang: v.labels?.language || '', milik: /^(cloned|generated)$/.test(v.category || '') || (v.category === 'professional' && v.is_owner === true), dibuat: v.created_at_unix || 0 })).sort((a, b) => b.milik - a.milik || (a.milik ? b.dibuat - a.dibuat : 0))).catch(e => { voicesP = null; throw e; });
 export const lupaSuara = () => { voicesP = null; };
-export async function narasi(text, voice) {
-  const j = await el(`/v1/text-to-speech/${encodeURIComponent(voice)}/with-timestamps?output_format=mp3_44100_128`, { method: 'POST', body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2' }) });
+/* konteks = { sebelum, sesudah }: kalimat di sekitarnya, supaya nada satu adegan yang dibuat ulang tetap menyambung */
+export async function narasi(text, voice, konteks = {}) {
+  const j = await el(`/v1/text-to-speech/${encodeURIComponent(voice)}/with-timestamps?output_format=mp3_44100_128`, { method: 'POST', body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2', ...(konteks.sebelum ? { previous_text: konteks.sebelum } : {}), ...(konteks.sesudah ? { next_text: konteks.sesudah } : {}) }) });
   const bin = atob(j.audio_base64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return { file: new File([u], 'narasi-elevenlabs.mp3', { type: 'audio/mpeg' }), words: kataDari(j.alignment || j.normalized_alignment) };
 }
 /* waktu per huruf menjadi waktu per kata */

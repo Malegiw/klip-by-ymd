@@ -39,10 +39,30 @@ export class Media {
     }
     const ab = await this.whole(); const oc = new OfflineAudioContext(1, out.length, 16000), s = oc.createBufferSource(); s.buffer = ab; s.connect(oc.destination); s.start(0, from); return (await oc.startRendering()).getChannelData(0);
   }
+  /* seluruh suara sebagai mono dengan laju aslinya, letaknya sama dengan yang diputar pencampur */
+  async mono() {
+    if (!this.atOk) { const b = await this.whole(), x = new Float32Array(b.length); for (let c = 0; c < b.numberOfChannels; c++) { const L = b.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += L[i] / b.numberOfChannels; } return { x, sr: b.sampleRate }; }
+    const B = await mb(), sink = new B.AudioBufferSink(this.at); let x = null, sr = 0;
+    for await (const { buffer: b, timestamp: ts } of sink.buffers()) { if (!x) { sr = b.sampleRate; x = new Float32Array(Math.ceil((this.dur + .1) * sr)); } const n = b.length, C = b.numberOfChannels, o = Math.round(ts * sr); for (let c = 0; c < C; c++) { const L = b.getChannelData(c); for (let i = Math.max(0, -o); i < n && o + i < x.length; i++) x[o + i] += L[i] / C; } }
+    if (!x) throw new Error('Suara file ini belum bisa dibaca.'); return { x, sr };
+  }
   async whole() { return this.ab ||= await new (window.AudioContext || window.webkitAudioContext)().decodeAudioData(await this.blob.arrayBuffer()); }
   /* satu bingkai tepat waktu lewat WebCodecs */
   async frame(t, w) { if (!this.vt) return null; w = Math.min(w, this.w); const B = await mb(), S = this.sinks ||= {}, s = S[w] ||= new B.CanvasSink(this.vt, { width: w, height: Math.round(w * this.h / this.w), fit: 'fill' }); return (await s.getCanvas(Math.max(0, t)))?.canvas || null; }
   dispose() { try { URL.revokeObjectURL(this.url); this.input.dispose(); } catch {} }
+}
+
+/* mengganti potongan a sampai b (detik) pada suara lama dengan potongan b0 sampai b1 dari suara baru. Tanpa suara lama, sisanya hening. Hasilnya WAV mono */
+export async function sambungSuara(lama, total, a, b, baru, b0, b1) {
+  if (total > 1200) throw new Error('Suara aslinya terlalu panjang untuk diganti per adegan. Pakai pilihan Semua.');
+  const N = await baru.mono(), O = lama ? await lama.mono() : { x: new Float32Array(Math.ceil(total * N.sr)), sr: N.sr }, sr = O.sr; let y = N.x.slice(Math.round(b0 * N.sr), Math.round(b1 * N.sr));
+  if (N.sr !== sr) { const oc = new OfflineAudioContext(1, Math.max(1, Math.round(y.length * sr / N.sr)), sr), q = oc.createBuffer(1, y.length, N.sr), s = oc.createBufferSource(); q.copyToChannel(y, 0); s.buffer = q; s.connect(oc.destination); s.start(); y = (await oc.startRendering()).getChannelData(0).slice(); }
+  /* kerasnya disamakan dengan suara lama */
+  const keras = L => { let s = 0, n = 0; for (let i = 0; i < L.length; i += 3) if (Math.abs(L[i]) > .015) { s += L[i] * L[i]; n++; } return n > sr * .05 ? Math.sqrt(s / n) : 0; }, r0 = keras(O.x), r1 = keras(y), g = r0 && r1 ? Math.min(1.6, Math.max(.6, r0 / r1)) : 1;
+  const A = Math.min(O.x.length, Math.round(a * sr)), B = Math.min(O.x.length, Math.round(b * sr)), z = new Float32Array(A + y.length + O.x.length - B), f = Math.min(Math.round(.006 * sr), y.length >> 1); z.set(O.x.subarray(0, A)); for (let i = 0; i < y.length; i++) z[A + i] = Math.max(-1, Math.min(1, y[i] * g * Math.min(1, i / f, (y.length - 1 - i) / f))); z.set(O.x.subarray(B), A + y.length);
+  for (let i = 0; i < f; i++) { if (A - 1 - i >= 0) z[A - 1 - i] *= i / f; const k = A + y.length + i; if (k < z.length) z[k] *= i / f; }
+  const v = new DataView(new ArrayBuffer(44 + z.length * 2)), tls = (o, s) => { for (let i = 0; i < 4; i++) v.setUint8(o + i, s.charCodeAt(i)); }; tls(0, 'RIFF'); v.setUint32(4, 36 + z.length * 2, true); tls(8, 'WAVE'); tls(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); tls(36, 'data'); v.setUint32(40, z.length * 2, true); for (let i = 0; i < z.length; i++) v.setInt16(44 + i * 2, z[i] * 32767, true);
+  return new File([v.buffer], 'narasi-klip.wav', { type: 'audio/wav' });
 }
 
 /* ---------- campuran suara ---------- */
@@ -93,7 +113,24 @@ export async function mixAudio(P, media, sig) {
     const benih = [...String(P.id || '')].reduce((a, c) => a + c.charCodeAt(0), 0), ganti = (i, t) => { const n = P.trans === 'campur' ? campur(i, benih) : P.trans || trTema(P, i); if (n === 'potong') return; if (n === 'cincin') { desis(t, .62, 'bandpass', 260, 3000, .46, .34); return dentum(t + .30, .5); } if (n === 'serpihan') { beling(t + .04, .8); dentum(t + .05, .6); return desis(t + .05, .8, 'bandpass', 2600, 380, .36, .01); } if (n === 'pusar') { desis(t, .36, 'bandpass', 380, 2600, .40, .30); return desis(t + .30, .40, 'bandpass', 2600, 360, .34, .02); } if (n === 'gelitch') return digital(t, 6); if (n === 'pecah') return beling(t + .04, .8); if (n === 'geleng') return dentum(t + .02, .6); if (n === 'kilat') return klik(t + .03); if (['kabur', 'bocor', 'lebur', 'tinta'].includes(n)) return desis(t, .7, 'bandpass', 420, 1500, .26, .28); if (n === 'rol') { for (let q = 0; q < 6; q++) desis(t + q * .055, .016, 'bandpass', 1900, 1500, .32, .002); return; } if (['sobek', 'lipat', 'remas', 'gunting'].includes(n)) return kresek(t + .04, .34); if (n === 'bakar') return desis(t, .8, 'lowpass', 1100, 420, .4, .1); whoosh(t + .10); };
     /* pembuka: potongan jatuh satu per satu dengan nada yang makin naik, tersedot, lalu meledak */
     const DB = lamaBuka(P); if (DB) { const J = jadwal(DB), Ts = waktuSedot(DB), Tp = waktuPecah(DB); J.forEach((a, i) => { const u = i / J.length; whoosh(a - .02); letup(a, 300 * 2 ** (u * 1.6), .20 + .12 * u); if (i % 3 === 0) klik(a + .01); }); desis(.1, Ts, 'bandpass', 240, 2400, .20, Ts * .9); nada(.2, Tp - .2, 70, 260, .16, 'sawtooth'); desis(Ts, Tp - Ts, 'bandpass', 500, 5200, .55, (Tp - Ts) * .9); dentum(Tp, 1.1); beling(Tp, .9); desis(Tp, 1.1, 'lowpass', 3200, 160, .8, .006); }
-    P.scenes.forEach((sc, i) => { const t0 = TL[i].t0, k = Math.min(sc.words.length - 1, sc.key?.[0] ?? sc.words.length - 1), tk = t0 + Math.max(0, sc.words[k].a - sc.a); if (i) P.kertas ? kresek(t0 + .04, P.kertas === 'remas' ? .5 : .3) : ganti(i, t0); if (P.kertas && sc.lay === 'gambar') kresek(t0 + Math.max(.1, Math.min(tk - t0, .55) - .3), .2); thud(tk, .55); if (sc.fx === 'potong') thud(tk + .34, .7); if (sc.fx === 'coret') scr(tk + .32); if (sc.fx === 'glitch') digital(tk, 5); if (sc.fx === 'ketik') for (let q = 0; q < 6; q++) desis(tk + q * .06, .016, 'bandpass', 2600, 1900, .3, .002); if (sc.fx === 'lingkar' || sc.fx === 'stabilo') scr(tk + .2); if (sc.fx === 'terbang' || (P.theme === 'motion' && sc.fx === 'tegas')) desis(Math.max(t0, tk - .10), .34, 'bandpass', 500, 2800, .34, .12); if (sc.fx === 'hitung' || (P.theme === 'motion' && sc.fx === 'tegas')) if (/\d/.test(sc.words[k].w)) for (let q = 0; q < 16; q++) desis(tk + 1.5 * (q / 16) ** 1.7, .014, 'bandpass', 3000, 2200, .24, .002); if (sc.fx === 'kabur') desis(tk, .5, 'highpass', 3200, 5200, .12, .2); if (sc.efek) { bunyi(sc.efek, t0 + .02, Math.max(t0, tk), TL[i].d - .04); BF[sc.efek]?.(t0 + .02, Math.max(t0 + .02, tk), TL[i].d - .04); } });
+    /* bunyi khas template: pelan, mengikuti gerak di layar. A = waktu tiap kata */
+    const BT = {
+      jadwal: (t0, tk, d, A, i) => { for (let q = 0; q < 14; q++) desis(t0 + .04 + q * .042 + ac(q + i) * .02, .016, 'bandpass', 2300 + ac(q) * 900, 1500, .20, .002); for (const a of A) for (let q = 0; q < 4; q++) desis(a + q * .07, .018, 'bandpass', 2600, 1500, .26, .002); },
+      gim: (t0, tk, d, A) => { for (const a of A) for (let q = 0; q < 3; q++) nada(a + q * .045, .03, 420 + 60 * (q % 2), 420, .055, 'square'); nada(tk, .08, 988, 988, .14, 'square'); nada(tk + .085, .34, 1319, 1319, .14, 'square'); },
+      kapur: (t0, tk, d, A) => { for (let q = 0; q < 6; q++) desis(t0 + .06 + q * .15, .11, 'bandpass', 2700 + ac(q) * 900, 2100, .10, .02); for (const a of A) desis(a, .13, 'bandpass', 3300, 2400, .15, .02); },
+      notif: (t0) => { nada(t0 + .10, .16, 1175, 1175, .16); nada(t0 + .20, .42, 1568, 1568, .16); },
+      cari: (t0, tk, d, A) => { for (const a of A) for (let q = 0; q < 3; q++) desis(a + q * .055, .014, 'bandpass', 3000 + 500 * ac(a + q), 2000, .22, .002); letup(tk + .20, 520, .26); },
+      kinetik: (t0, tk) => dentum(tk, .55),
+      pelacak: (t0) => { for (let q = 0; q < 8; q++) nada(t0 + .07 + q * .055, .028, 1500 + 700 * ac(q + t0), 1450, .05, 'square'); },
+      holo: (t0, tk) => { desis(t0, .5, 'bandpass', 420, 2600, .22, .30); gema(t0 + .62, .026); },
+      peta: (t0) => { desis(t0 + .05, .85, 'bandpass', 380, 1500, .20, .45); letup(t0 + .80, 300, .34); },
+      termal: (t0) => { desis(t0 + .08, .66, 'highpass', 5200, 3000, .08, .10); nada(t0 + .74, .09, 1800, 1800, .10); },
+      korsel: (t0) => desis(t0, .8, 'bandpass', 1800, 320, .24, .03),
+      siaran: (t0, tk) => { desis(t0, .30, 'bandpass', 600, 3200, .26, .16); dentum(t0 + .20, .35); },
+      cair: (t0, tk) => { for (const [q, a] of [t0 + .08, t0 + .20, tk, tk + .09].entries()) letup(a, 210 + q * 70, .26); },
+      dither: (t0, tk) => digital(tk, 4)
+    };
+    P.scenes.forEach((sc, i) => { const t0 = TL[i].t0, k = Math.min(sc.words.length - 1, sc.key?.[0] ?? sc.words.length - 1), tk = t0 + Math.max(0, sc.words[k].a - sc.a); if (i) P.kertas ? kresek(t0 + .04, P.kertas === 'remas' ? .5 : .3) : ganti(i, t0); if (P.kertas && sc.lay === 'gambar') kresek(t0 + Math.max(.1, Math.min(tk - t0, .55) - .3), .2); thud(tk, .55); if (sc.fx === 'potong') thud(tk + .34, .7); if (sc.fx === 'coret') scr(tk + .32); if (sc.fx === 'glitch') digital(tk, 5); if (sc.fx === 'ketik') for (let q = 0; q < 6; q++) desis(tk + q * .06, .016, 'bandpass', 2600, 1900, .3, .002); if (sc.fx === 'lingkar' || sc.fx === 'stabilo') scr(tk + .2); if (sc.fx === 'terbang' || (P.theme === 'motion' && sc.fx === 'tegas')) desis(Math.max(t0, tk - .10), .34, 'bandpass', 500, 2800, .34, .12); if (sc.fx === 'hitung' || (P.theme === 'motion' && sc.fx === 'tegas')) if (/\d/.test(sc.words[k].w)) for (let q = 0; q < 16; q++) desis(tk + 1.5 * (q / 16) ** 1.7, .014, 'bandpass', 3000, 2200, .24, .002); if (sc.fx === 'kabur') desis(tk, .5, 'highpass', 3200, 5200, .12, .2); BT[P.theme]?.(t0 + .02, Math.max(t0 + .02, tk), TL[i].d, sc.words.map(w => Math.max(t0, t0 + w.a - sc.a)), i); if (sc.efek) { bunyi(sc.efek, t0 + .02, Math.max(t0, tk), TL[i].d - .04); BF[sc.efek]?.(t0 + .02, Math.max(t0 + .02, tk), TL[i].d - .04); } });
   }
   const lagu = P.mus && songs.get(P.mus); if (lagu && (S.music ?? 0) > 0) putar(oc, lagu, P, TL, S, master, !!(media?.at && (S.voice ?? 1) > 0));
   else if ((S.music ?? 0) > 0 && !P.mus) {

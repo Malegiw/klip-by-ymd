@@ -17,6 +17,8 @@ export class Store {
     return ok;
   }
   async del(id) { try { await idb.del('proj', id); await idb.del('file', id); for (const k of await tx('file', 'readonly', o => o.getAllKeys())) if (String(k).startsWith(id + ':')) await idb.del('file', k); } catch {} if (this.col) try { await this.col.doc(id).set({ id, gone: true, upd: Date.now() }); } catch {} }
+  /* membuang versi suara dan lagu yang sudah tidak dipakai proyek ini */
+  async bersih(P) { try { const s = JSON.stringify([P.nar, P.mus]); for (const k of await tx('file', 'readonly', o => o.getAllKeys())) { const q = String(k); if (q.startsWith(P.id + ':') && !s.includes(q.slice(P.id.length + 1))) await idb.del('file', k); } } catch {} }
   file(id) { return idb.get('file', id).catch(() => null); }
   async putFile(id, f) { try { await idb.set('file', id, f); return true; } catch { return false; } }
 }
