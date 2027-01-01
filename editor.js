@@ -106,7 +106,7 @@ export const R = {
   geleng(x, A, B, w, h, p) { const S = p < .5 ? A : B, v = 1 - Math.abs(p * 2 - 1), d = Math.sin(p * 40) * w * .05 * v; for (let j = 0; j < 5; j++) { x.save(); x.globalAlpha = 1 / (j + 1); x.translate(d * (1 + j * .5), Math.cos(p * 33) * h * .012 * v); skala(x, S, w, h, 1.12 * v + (1 - v)); x.restore(); } }
 };
 /* warna aksen klip yang sedang digambar, dipakai transisi cincin */
-let AKS = '#ff2e74'; export const setAksen = c => { AKS = c || '#ff2e74'; };
+let AKS = '#ff2e74'; export const setAksen = c => { AKS = c || '#ff2e74'; }; export const aksenKini = () => AKS;
 Object.assign(R, {
   /* masuk ke dalam cincin: gambar lama terdorong ke depan, gambar baru membesar dari tengah */
   cincin(x, A, B, w, h, p, i) { const k = w / 1080, D = Math.hypot(w, h) / 2, r = D * 1.12 * eio(ha(p, .10, 1)), L = palet(AKS); skala(x, A, w, h, 1 + .8 * ei(p, 2), 1, .22 * ei(p, 2) * (i % 2 ? 1 : -1)); isi(x, w, h, '#05020c', .5 * ha(p, 0, .6)); if (r > 1) { x.save(); x.beginPath(); x.arc(w / 2, h / 2, r, 0, PI2); x.clip(); skala(x, B, w, h, 1.35 - .35 * eo(p), 1); x.restore(); } for (let j = 0; j < 4; j++) { const q = r * (1 + .16 * j) + (j * 26 + 8) * k + D * .24 * j * p * (1 - p); busur(x, w / 2, h / 2, q, (64 - j * 9) * k * (1 - .55 * p), L[(i + j) % 4], p * (j % 2 ? -7 : 8) + j, p * (j % 2 ? -7 : 8) + j + PI2 * (.95 - j * .12)); } },

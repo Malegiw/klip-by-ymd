@@ -21,7 +21,7 @@ Kode Klip by YMD ditulis sendiri. File berikut berasal dari pihak lain dan ikut 
 
 ## Huruf (`font/`)
 
-Subset Latin dari Fontsource, tidak diubah. SIL Open Font License 1.1: Anton, Barlow, Barlow Condensed, Big Shoulders Display, Bodoni Moda, Caprasimo, Caveat, Chango, Cormorant Garamond, Geist Mono, IBM Plex Sans Condensed, Instrument Serif, Inter Tight, Italiana, Jost, Montserrat, Pinyon Script, Pirata One, Playfair Display, Reenie Beanie, Rubik, Schibsted Grotesk, Titan One, Unbounded, VT323. Hak cipta tiap huruf tertulis di file `licenses/OFL-1.1-*.txt`. Apache License 2.0: Special Elite (`licenses/Apache-2.0-special-elite.txt`).
+Subset Latin dari Fontsource, tidak diubah. SIL Open Font License 1.1: Anton, Bagel Fat One, Barlow, Barlow Condensed, Big Shoulders Display, Bodoni Moda, Caprasimo, Caveat, Chango, Cormorant Garamond, Fredoka, Geist Mono, Gloock, IBM Plex Sans Condensed, Instrument Serif, Inter Tight, Italiana, Jost, Knewave, Mea Culpa, Montserrat, Newsreader, Pinyon Script, Pirata One, Playfair Display, Reenie Beanie, Rubik, Schibsted Grotesk, Sofia Sans Extra Condensed, Titan One, Unbounded, UnifrakturCook, VT323. Hak cipta tiap huruf tertulis di file `licenses/OFL-1.1-*.txt`. Apache License 2.0: Special Elite (`licenses/Apache-2.0-special-elite.txt`).
 
 ## Contoh (`contoh/`)
 

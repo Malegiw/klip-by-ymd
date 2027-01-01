@@ -3,6 +3,16 @@
 const J = 'judul klip';
 export const HIAS = {
   motion: { a: ['Tengah atas', '', J] },
+  rusuk: { a: ['Tengah atas', '', J] },
+  dongeng: { a: ['Bawah bulan', '', J] },
+  balon: { a: ['Tengah atas', '', J] },
+  aqua: { a: ['Tengah atas', '', J] },
+  aura: { a: ['Tengah atas', '', J] },
+  krom: { a: ['Kiri atas', '', J], b: ['Kanan atas', '##'] },
+  data: { a: ['Kiri atas', '', J], b: ['Kanan atas', 'lembar ##'], c: ['Keterangan detail', 'detail'] },
+  kuas: { a: ['Kiri atas', '', J] },
+  duel: { a: ['Sisi atas', ''], b: ['Sisi bawah', ''] },
+  raksasa: { a: ['Kiri atas', '', J], b: ['Kanan atas', '##'] },
   senja: { a: ['Tengah atas', '', J] },
   instan: { a: ['Tulisan atas', '', J] },
   editorial: { a: ['Kiri', '', J], b: ['Kanan', 'hal. ##'] },
