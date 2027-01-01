@@ -5,7 +5,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 ## Fitur
 
 - **Sumber**: link YouTube (untuk judul dan kredit), transkrip tempelan atau file SRT/VTT, dan file video atau audio dari perangkat.
-- **Durasi**: 30, 45, 60, 90 atau 300 detik.
+- **Durasi**: 30, 45, 60, atau 90 detik, lalu 2, 3, 4, atau 5 menit.
 - **Otomatis**: momen, kata kunci, latar dan efek dipilih di perangkat dari transkripnya, tanpa kunci API dan tanpa mengirim apa pun.
 - **115 gambar bawaan**: digambar oleh Claude, dicocokkan dengan kata yang diucapkan (Indonesia dan Inggris), dan warnanya mengikuti tema. Bisa dicari dan diganti per adegan.
 - **Copyright**: tulisan "© 2026 by YMD" di setiap video, bisa diganti atau disembunyikan di Teks, dan pilihannya diingat.

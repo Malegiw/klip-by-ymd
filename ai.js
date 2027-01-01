@@ -7,7 +7,7 @@ export const MODELS = [
   { id: 'claude-haiku-5-5', name: 'Haiku 5.5', note: 'Cepat, hemat kuota', tier: 'quick' },
   { id: 'claude-fable-5-2', name: 'Fable 5.2', note: 'Paling kuat, boros kuota', tier: 'complex' }
 ];
-export const DURS = [30, 45, 60, 90, 300];
+export const DURS = [30, 45, 60, 90, 120, 180, 240, 300];
 export const uid = () => Math.random().toString(36).slice(2, 9);
 
 /* ---------- transkrip tempelan: SRT, VTT, atau salinan panel YouTube ---------- */
