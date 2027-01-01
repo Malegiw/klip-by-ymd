@@ -121,8 +121,10 @@ function noises() {
   return noise;
 }
 const kontras = (a, b) => { const f = h => { const v = [0, 2, 4].map(i => parseInt(h.replace('#', '').slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, p = f(a), q = f(b); return (Math.max(p, q) + .05) / (Math.min(p, q) + .05); };
-export function palette(th, sc, idx, acc, P) {
-  const L = sc.lat || P?.lat?.[sc.bg]; if (th.baru) { const b = { ...(th.bg[sc.bg] || th.bg.terang) }; if (L) { b.bg = L; if (kontras(b.ink, L) < 4) b.ink = terangkah(L) ? '#121212' : '#ffffff'; } const ka = th.key && th.key === th.accent && acc ? acc : th.key || b.ink; return { bg: b.bg, ink: b.ink, accent: acc || th.accent, key: ka !== b.ink && L && kontras(ka, L) < 2.2 && !['viral', 'kamera', 'komik', 'belakang'].includes(P?.theme) ? b.ink : ka }; }
+/* warna aksen adegan: pilihan di adegan itu sendiri menang atas pilihan seluruh klip */
+export const aksenDi = (P, sc) => sc?.ak || P.accent || THEMES[P.theme].accent;
+export function palette(th, sc, idx, acc, P) { acc = sc.ak || acc;
+  const L = sc.lat || P?.lat?.[sc.bg]; if (th.baru) { const b = { ...(th.bg[sc.bg] || th.bg.terang) }; /* latar atau tinta yang memang memakai warna aksen template ikut warna yang dipilih */ if (acc && acc !== th.accent) { if (b.bg === th.accent) { b.bg = acc; if (kontras(b.ink, acc) < 3) b.ink = terangkah(acc) ? '#121212' : '#ffffff'; } else if (b.ink === th.accent && kontras(acc, b.bg) >= 3) b.ink = acc; } if (L) { b.bg = L; if (kontras(b.ink, L) < 4) b.ink = terangkah(L) ? '#121212' : '#ffffff'; } const ka = th.key && th.key === th.accent && acc ? acc : th.key || b.ink; return { bg: b.bg, ink: b.ink, accent: acc || th.accent, key: ka !== b.ink && L && kontras(ka, L) < 2.2 && !['viral', 'kamera', 'komik', 'belakang'].includes(P?.theme) ? b.ink : ka }; }
   const r = paletLama(th, sc, idx, acc); if (!L) return r; r.bg = L; if (kontras(r.ink, L) < 4) r.ink = terangkah(L) ? '#121212' : '#ffffff'; if (kontras(r.key, L) < 2.4) r.key = r.ink; if (r.accent.toLowerCase() === L.toLowerCase()) r.accent = r.ink; return r;
 }
 function paletLama(th, sc, idx, acc) {
@@ -243,7 +245,7 @@ export function drawScene(x, P, idx, t, src, arts, o = {}) {
   if (THEMES[P.theme].baru) return adeganGaya(x, P, idx, t, src, arts, o);
   const sc = P.scenes[idx], tid = P.theme, th = THEMES[tid], thF = temaFoto(P, sc, th), hasV = !!(src && src.img), art0 = sc.art && (arts.get(sc.art + '@' + sc.bg) || arts.get(sc.art)), art = art0?.vid ? bingkai(art0, t, thF) : art0, l = sceneLay(sc, hasV, !!art), dur = sc.b - sc.a, pal = palette(th, sc, idx, P.accent, P);
   const bgk = l === 'penuh' ? 'gelap' : sc.bg, on = i => (sc.words[i].a - sc.a) - .04, k0 = cl(sc.key?.[0] ?? sc.words.length - 1, 0, sc.words.length - 1), tk = on(k0);
-  if (l === 'penuh') { pal.bg = P.lat?.gelap || th.bg.gelap.bg; pal.ink = '#ffffff'; pal.accent = P.accent || th.accent; }
+  if (l === 'penuh') { pal.bg = P.lat?.gelap || th.bg.gelap.bg; pal.ink = '#ffffff'; pal.accent = aksenDi(P, sc); }
   x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(backdrop(tid, bgk, pal.bg, pal.ink), 0, 0, W, H); if (l !== 'penuh') latarPola(x, P, sc, pal, { g: (o.t0 || 0) + t });
   if (sc.fx === 'getar' && t > tk) { const a = 26 * Math.exp(-6 * (t - tk)); x.translate(a * Math.sin(t * 71), a * Math.cos(t * 83)); }
   const ef = EFEK[sc.efek] ? sc.efek : ''; if (ef) { const [gx, gy] = guncang(ef, t, tk); if (gx || gy) x.translate(gx, gy); }
@@ -343,7 +345,7 @@ export class Renderer {
     if (!still && i === this.last + 1 && t - this.t < .4 && t > this.t) { this.snap ||= mk(this.c.width, this.c.height); const s = this.snap.getContext('2d'); s.setTransform(1, 0, 0, 1, 0, 0); s.drawImage(this.c, 0, 0); this.sv = i; }
     else if (i !== this.last) this.sv = -1;
     this.last = i; this.t = t; this.fi++;
-    x.setTransform(k, 0, 0, k, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; setAksen(P.accent || THEMES[P.theme].accent);
+    x.setTransform(k, 0, 0, k, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; setAksen(aksenDi(P, P.scenes[i]));
     if (lt < 0) { this.sv = -1; this.hit = {}; gambarPembuka(x, P, t, arts, y => { drawScene(y, P, 0, 0, null, arts, { hit: {}, t0: TL[0].t0, d: TL[0].d }); footer(y, P, 0, null, {}); }); return; }
     const nT = P.trans === 'campur' ? campur(i, [...String(P.id || '')].reduce((a, c) => a + c.charCodeAt(0), 0)) : P.trans || '', K = P.kertas && KERTAS[P.kertas] ? P.kertas : '', bakar = K === 'bakar' || nT === 'bakar' || ['api', 'ledak'].includes(P.scenes[i - 1]?.efek), namaT = nT || (K && K !== 'stop' ? '' : trTema(P, i)), TRk = Math.min(TL[i].d * .6, (bakar ? .75 : K && K !== 'stop' && !nT ? .5 : TR * (LAMA[namaT] || (['lipat', 'remas', 'sobek'].includes(namaT) ? 1.85 : 1))) * (bakar ? 1 : TL.tr || 1)), st = Math.floor(lt * KFPS + .001), sc = P.scenes[i], ef = EFEK[sc.efek] ? sc.efek : '', kk = cl(sc.key?.[0] ?? sc.words.length - 1, 0, sc.words.length - 1), tk = Math.max(0, sc.words[kk].a - sc.a - .04), tb = Math.max(.15, Math.min(tk + .5, TL[i].d - .8)), l0 = K && !still ? Math.min(TL[i].d - .001, (st + .5) / KFPS) : lt, lq = ef === 'beku' ? Math.min(l0, tb) : l0;
     drawScene(x, P, i, lq, src, arts, { hit: this.hit = {}, t0: TL[i].t0, d: TL[i].d });
