@@ -1,6 +1,6 @@
 /* Template suasana: aesthetic, horor, aksi, dan komedi. Tiap template punya beberapa komposisi yang bergantian per adegan,
    satu resep warna (rasa.js), satu pasangan huruf, dan satu gerak khas. Aturan umumnya sama dengan gaya.js. */
-import { W, H, mk, word, sprite, adv, fstr } from './engine.js'; import { KUNCI, ak, pegas, coret, garis, taruh, lonjong, TH, terangkah } from './huruf.js'; import { kabur } from './editor.js'; import { hias } from './hias.js'; import { mengabur } from './motion.js'; import { piksel, terangL } from './gaya2.js';
+import { W, H, mk, word, sprite, adv, fstr } from './engine.js'; import { KUNCI, ak, pegas, coret, garis, taruh, lonjong, TH, terangkah } from './huruf.js'; import { kabur } from './editor.js'; import { hias, jdl } from './hias.js'; import { mengabur } from './motion.js'; import { piksel, terangL } from './gaya2.js';
 import { tl, teks, kotak, campurW, bayangan, potong, muat, objek, pinjam, turun, ukurF, tulisUmum, kunciT, pas } from './gaya.js';
 import { PI2, cl, pr, eo, ei, eio, eoe, camp, hx, dr, rgb3 as rgba, bola, bocor, jendela, suar, bokeh, kilau, debu, goresFilm, kertas, kabutL, bara, garisFokus, guncang3, rayap, semut, bahan, timbul, logam, aus, tempel } from './rasa.js';
 const D = (t, g, a) => ({ terang: { bg: t[0], ink: t[1] }, gelap: { bg: g[0], ink: g[1] }, aksen: { bg: a[0], ink: a[1] } }), sw = (...a) => a, K0 = (x, y, w, h, S, K, va = 'mid', center = 0) => ({ x, y, w, h, S, K, va, center }), dua = n => String(Math.floor(n)).padStart(2, '0'), isiFull = (x, c) => { x.fillStyle = c; x.fillRect(-60, -60, W + 120, H + 120); };
@@ -26,7 +26,7 @@ function kata3(x, C, { tinta, kunciW, kecil, kunci, lama = .5, naik = 12, bayang
 const renggang = (C, a, b) => { const k = C.L.items.filter(i => i.key); if (!k.length) return C; const y0 = k[0].y, s = k[0].s; return { ...C, L: { ...C.L, items: C.L.items.map(i => i.key ? i : { ...i, y: i.y + (i.y < y0 ? -a : b) * s }) } }; };
 /* huruf naik satu per satu dari garis dasar */
 function naikH(x, it, f, tr, c, e, { jeda = .032, lama = .85, turunan = .30 } = {}) { const m = adv(it.t, f, it.s, tr); x.save(); x.beginPath(); x.rect(it.x - it.s * .4, it.y - it.s * 1.1, m.w + it.s * .8, it.s * (1.1 + turunan)); x.clip(); for (let i = 0; i < it.t.length; i++) { const q = eoe((e - i * jeda) / lama); if (q > 0 && it.t[i] !== ' ') word(x, it.t[i], f, it.s, tr, c, it.x + m.xs[i], it.y + it.s * 1.25 * (1 - q)); } x.restore(); }
-const judul = (C, n = 28) => (C.P.title || '').slice(0, n);
+const judul = (C, n = 28) => jdl(C.P, n);
 
 export const GAYA3 = {
   /* ===================== AESTHETIC ===================== */

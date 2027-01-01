@@ -79,23 +79,28 @@ function putar(oc, buf, P, TL, S, out, adaSuara) {
   const e = oc.createGain(); e.connect(g); e.gain.setValueAtTime(1, Math.max(0, T - 1.4)); e.gain.linearRampToValueAtTime(0, T);
   for (let t = 0, off = st, n = 0; t < T - .05 && n < 400; n++) { const s = oc.createBufferSource(), f = oc.createGain(), len = Math.min(buf.duration - off, T - t + .05), lagi = t + len < T - .05, x = Math.min(X, len / 3); s.buffer = buf; s.connect(f).connect(e); if (n) { f.gain.setValueAtTime(0, t); f.gain.linearRampToValueAtTime(1, t + x); } if (lagi) { f.gain.setValueAtTime(1, t + len - x); f.gain.linearRampToValueAtTime(0, t + len); } s.start(t, off, len); if (!lagi) break; t += len - x; off = 0; }
 }
-export async function mixAudio(P, media, sig) {
-  const TL = timeline(P), oc = new OfflineAudioContext(2, Math.max(1, Math.ceil(TL.total * SR)), SR), S = P.snd || {}, master = oc.createDynamicsCompressor(); master.threshold.value = -9; master.ratio.value = 5; master.attack.value = .004; master.release.value = .16;
-  /* pembatas halus di ujung, supaya dentuman yang bertumpuk tidak pecah */
-  const pre = oc.createGain(), batas = oc.createWaveShaper(), lengkung = new Float32Array(4097); pre.gain.value = .5; for (let i = 0; i < 4097; i++) { const v = (i / 2048 - 1) * 2, a = Math.abs(v); lengkung[i] = Math.sign(v) * (a < .7 ? a : .7 + .27 * Math.tanh((a - .7) / .27)); } batas.curve = lengkung; master.connect(pre).connect(batas).connect(oc.destination);
-  const vo = oc.createGain(); vo.gain.value = S.voice ?? 1; vo.connect(master);
-  if (media && media.at && (S.voice ?? 1) > 0) {
+/* narasi dan bunyi disimpan sebagai batang terpisah, jadi mengganti lagu atau volume tidak perlu merakit semuanya lagi. Klip panjang tidak disimpan karena memori ponsel terbatas */
+const batangC = { suara: null, bunyi: null }; export const buangBatang = () => { batangC.suara = batangC.bunyi = null; };
+async function batang(jenis, k, TL, kanal, isi) { const c = batangC[jenis]; if (c?.k === k) return c.p; const q = { k }; batangC[jenis] = null; q.p = (async () => { const oc = new OfflineAudioContext(kanal, Math.max(1, Math.ceil(TL.total * SR)), SR), g = oc.createGain(); g.connect(oc.destination); return await isi(oc, g) === false ? null : oc.startRendering(); })(); batangC[jenis] = q; try { const b = await q.p; if (!b && batangC[jenis] === q) batangC[jenis] = null; return b; } catch (e) { if (batangC[jenis] === q) batangC[jenis] = null; throw e; } }
+let noM = 0; const nomorM = new WeakMap(), nomor = m => { if (!m) return 0; let n = nomorM.get(m); if (!n) nomorM.set(m, n = ++noM); return n; }, f4 = v => Math.round(v * 1e4) / 1e4;
+const kSuara = (P, TL, media) => JSON.stringify([nomor(media), TL.map(t => [f4(t.t0), f4(t.d), f4(t.v)]), P.scenes.map(s => [s.a, s.b])]);
+const kBunyi = (P, TL) => JSON.stringify([P.id, P.theme, P.trans, P.kertas, P.buka, TL.map(t => [f4(t.t0), f4(t.d)]), P.scenes.map(s => [s.a, s.words.map(w => [w.w, w.a]), s.key, s.fx, s.efek, s.lay === 'gambar'])]);
+/* sidik semua yang memengaruhi suara klip. Dibandingkan sebelum memutar, supaya yang terdengar selalu yang terbaru */
+export const kunciCampur = (P, media) => { const TL = timeline(P); return [kSuara(P, TL, media), kBunyi(P, TL), JSON.stringify([P.snd, P.mus && songs.has(P.mus) ? P.mus : P.mus ? '-' : 0, P.mus ? 0 : P.lagu || THEMES[P.theme]?.mood || 'lama', P.mus ? P.scenes.map(s => s.words.at(-1)?.b) : 0])].join('|'); };
+/* narasi atau suara asli, dipotong dan disusun mengikuti adegan */
+async function isiSuara(oc, P, TL, media, vo, sig) {
     const B = await mb(), sink = media.atOk ? new B.AudioBufferSink(media.at) : null, whole = sink ? null : await media.whole();
     for (let i = 0; i < P.scenes.length; i++) {
-      if (sig?.aborted) return null; const sc = P.scenes[i], t0 = TL[i].t0, d = TL[i].v, g = oc.createGain(); g.connect(vo); const f = .012; g.gain.setValueAtTime(0, Math.max(0, t0)); g.gain.linearRampToValueAtTime(1, t0 + f); g.gain.setValueAtTime(1, Math.max(t0 + f, t0 + d - f)); g.gain.linearRampToValueAtTime(0, t0 + d);
+      if (sig?.aborted) return false; const sc = P.scenes[i], t0 = TL[i].t0, d = TL[i].v, g = oc.createGain(); g.connect(vo); const f = .012; g.gain.setValueAtTime(0, Math.max(0, t0)); g.gain.linearRampToValueAtTime(1, t0 + f); g.gain.setValueAtTime(1, Math.max(t0 + f, t0 + d - f)); g.gain.linearRampToValueAtTime(0, t0 + d);
       const same = i && Math.abs(P.scenes[i - 1].b - sc.a) < .005 && TL[i - 1].d === TL[i - 1].v, sameN = i < P.scenes.length - 1 && Math.abs(P.scenes[i + 1].a - sc.b) < .005 && TL[i].d === TL[i].v; if (same) { g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(1, t0); if (!sameN) { g.gain.setValueAtTime(1, t0 + d - f); g.gain.linearRampToValueAtTime(0, t0 + d); } } else if (sameN) { g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + f); }
       if (whole) { const s = oc.createBufferSource(); s.buffer = whole; s.connect(g); s.start(t0, sc.a, d); continue; }
       for await (const { buffer, timestamp: ts } of sink.buffers(sc.a, sc.b)) { const s = oc.createBufferSource(); s.buffer = buffer; s.connect(g); const off = Math.max(0, sc.a - ts), at = t0 + Math.max(0, ts - sc.a), len = Math.min(buffer.duration - off, sc.b - Math.max(ts, sc.a)); if (len > 0) s.start(at, off, len); }
     }
-  }
+  return true;
+}
+/* semua bunyi efek, transisi, dan template; kerasnya diatur di campuran akhir */
+function isiBunyi(oc, P, TL, fx) {
   const N = nb(oc, 1.2);
-  if (S.fx !== false && (S.fxv ?? .7) > 0) {
-    const fx = oc.createGain(); fx.gain.value = (S.fxv ?? .7); fx.connect(master);
     const whoosh = t => { const s = oc.createBufferSource(), f = oc.createBiquadFilter(), g = oc.createGain(); s.buffer = N; f.type = 'bandpass'; f.Q.value = .8; const a = Math.max(0, t - .18); f.frequency.setValueAtTime(400, a); f.frequency.exponentialRampToValueAtTime(3200, a + .2); f.frequency.exponentialRampToValueAtTime(700, a + .42); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.32, a + .19); g.gain.linearRampToValueAtTime(0, a + .43); s.connect(f).connect(g).connect(fx); s.start(a, 0, .45); };
     /* gemerisik kertas: letupan desis pendek yang tidak teratur */
     const kresek = (t, d) => { let k = 7 + Math.round(t * 31) % 5; for (let a = Math.max(0, t), z = a + d; a < z;) { const v = Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1, s = oc.createBufferSource(), f = oc.createBiquadFilter(), g = oc.createGain(), n = .012 + v * .04; s.buffer = N; f.type = 'bandpass'; f.frequency.value = 2200 + v * 3800; f.Q.value = .7; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.10 + v * .26, a + .004); g.gain.exponentialRampToValueAtTime(.001, a + n); s.connect(f).connect(g).connect(fx); s.start(a, v * .9, n + .01); a += .014 + v * .034; k++; } };
@@ -160,7 +165,15 @@ export async function mixAudio(P, media, sig) {
       sitkom: (t0, tk) => { desis(t0, .3, 'bandpass', 500, 2400, .24, .15); klik(tk); [0, 4, 7].forEach((k, q) => nada(tk + .03 + q * .07, .22, 523 * 2 ** (k / 12), 525 * 2 ** (k / 12), .10, 'triangle')); }
     };
     P.scenes.forEach((sc, i) => { const t0 = TL[i].t0, k = Math.min(sc.words.length - 1, sc.key?.[0] ?? sc.words.length - 1), tk = t0 + Math.max(0, sc.words[k].a - sc.a); if (i) P.kertas ? kresek(t0 + .04, P.kertas === 'remas' ? .5 : .3) : ganti(i, t0); if (P.kertas && sc.lay === 'gambar') kresek(t0 + Math.max(.1, Math.min(tk - t0, .55) - .3), .2); thud(tk, .55); if (sc.fx === 'potong') thud(tk + .34, .7); if (sc.fx === 'coret') scr(tk + .32); if (sc.fx === 'glitch') digital(tk, 5); if (sc.fx === 'ketik') for (let q = 0; q < 6; q++) desis(tk + q * .06, .016, 'bandpass', 2600, 1900, .3, .002); if (sc.fx === 'lingkar' || sc.fx === 'stabilo') scr(tk + .2); if (sc.fx === 'terbang' || (P.theme === 'motion' && sc.fx === 'tegas')) desis(Math.max(t0, tk - .10), .34, 'bandpass', 500, 2800, .34, .12); if (sc.fx === 'hitung' || (P.theme === 'motion' && sc.fx === 'tegas')) if (/\d/.test(sc.words[k].w)) for (let q = 0; q < 16; q++) desis(tk + 1.5 * (q / 16) ** 1.7, .014, 'bandpass', 3000, 2200, .24, .002); if (sc.fx === 'kabur') desis(tk, .5, 'highpass', 3200, 5200, .12, .2); BT[P.theme]?.(t0 + .02, Math.max(t0 + .02, tk), TL[i].d, sc.words.map(w => Math.max(t0, t0 + w.a - sc.a)), i); if (sc.efek) { bunyi(sc.efek, t0 + .02, Math.max(t0, tk), TL[i].d - .04); BF[sc.efek]?.(t0 + .02, Math.max(t0 + .02, tk), TL[i].d - .04); } });
-  }
+}
+export async function mixAudio(P, media, sig) {
+  const TL = timeline(P), S0 = P.snd || {}, adaS = !!(media && media.at && (S0.voice ?? 1) > 0), adaB = S0.fx !== false && (S0.fxv ?? .7) > 0, simpan = TL.total <= 150;
+  const [bS, bB] = simpan ? await Promise.all([adaS ? batang('suara', kSuara(P, TL, media), TL, Math.min(2, media.at.numberOfChannels || 2), (oc, g) => isiSuara(oc, P, TL, media, g, sig)) : null, adaB ? batang('bunyi', kBunyi(P, TL), TL, 1, (oc, g) => isiBunyi(oc, P, TL, g)) : null]) : [null, null]; if (sig?.aborted) return null;
+  const oc = new OfflineAudioContext(2, Math.max(1, Math.ceil(TL.total * SR)), SR), S = P.snd || {}, master = oc.createDynamicsCompressor(); master.threshold.value = -9; master.ratio.value = 5; master.attack.value = .004; master.release.value = .16;
+  /* pembatas halus di ujung, supaya dentuman yang bertumpuk tidak pecah */
+  const pre = oc.createGain(), batas = oc.createWaveShaper(), lengkung = new Float32Array(4097); pre.gain.value = .5; for (let i = 0; i < 4097; i++) { const v = (i / 2048 - 1) * 2, a = Math.abs(v); lengkung[i] = Math.sign(v) * (a < .7 ? a : .7 + .27 * Math.tanh((a - .7) / .27)); } batas.curve = lengkung; master.connect(pre).connect(batas).connect(oc.destination);
+  const vo = oc.createGain(), fx = oc.createGain(), pasang = (b, g) => { const s = oc.createBufferSource(); s.buffer = b; s.connect(g); s.start(0); }; vo.gain.value = S.voice ?? 1; vo.connect(master); fx.gain.value = S.fxv ?? .7; fx.connect(master);
+  if (adaS) { if (bS) pasang(bS, vo); else if (await isiSuara(oc, P, TL, media, vo, sig) === false) return null; } if (adaB) { if (bB) pasang(bB, fx); else isiBunyi(oc, P, TL, fx); }
   const lagu = P.mus && songs.get(P.mus); if (lagu && (S.music ?? 0) > 0) putar(oc, lagu, P, TL, S, master, !!(media?.at && (S.voice ?? 1) > 0));
   else if ((S.music ?? 0) > 0 && !P.mus) {
     const m = oc.createGain(); m.gain.value = S.music * .5; m.connect(master); const jenis = P.lagu || THEMES[P.theme]?.mood || 'lama', g = oc.createGain(), s = oc.createBufferSource(); g.gain.value = { aes: 1.5, hor: 1.25, aks: 1.05, kom: 1.5 }[jenis] || 1; s.buffer = await laguSuasana(jenis); s.loop = true; s.connect(g).connect(m); s.start(0); s.stop(TL.total);
@@ -211,12 +224,19 @@ export class Preview {
   }
   async paint(still = true) { if (!this.P?.scenes.length || this.busy) { this.again = this.busy; return; } this.busy = true; try { const i = locate(this.TL, this.t), t = this.t; const s = await this.src(i, t - this.TL[i].t0, still); this.r.draw(this.P, this.TL, t, s, this.arts, still); } finally { this.busy = false; } if (this.again) { this.again = false; this.paint(still); } }
   seek(t) { this.t = Math.max(0, Math.min(t, this.TL.total - .001)); if (this.playing) { this.stopAudio(); this.startAudio(); } else this.paint(); this.onTime(this.t); }
-  async play(buf) { if (this.playing) return; this.ac ||= new (window.AudioContext || window.webkitAudioContext)(); await this.ac.resume(); this.buf = buf; if (this.t > this.TL.total - .05) this.t = 0; this.playing = true; this.startAudio(); this.loop(); }
-  startAudio() { this.t0 = this.ac.currentTime + .03; this.off = this.t; if (this.buf) { const s = this.node = this.ac.createBufferSource(); s.buffer = this.buf; s.connect(this.ac.destination); s.start(this.t0, this.off); } }
+  /* dipanggil langsung saat tombol disentuh: iPhone hanya mengizinkan suara yang dimulai dari sentuhan. 'playback' membuat suara tetap keluar walau tombol senyap menyala */
+  bangun() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} if (this.ac?.state === 'closed') this.ac = null; if (!this.ac) { const ac = this.ac = new (window.AudioContext || window.webkitAudioContext)(); ac.onstatechange = () => { if (ac !== this.ac || !this.playing) return; if (ac.state === 'running') { if (this.diam) { this.stopAudio(); this.startAudio(); } } else if (!this.diam) this.pause(); }; } return this.ac.state === 'running' ? Promise.resolve() : Promise.race([this.ac.resume().catch(() => {}), new Promise(r => setTimeout(r, 700))]); }
+  async play(buf) {
+    if (this.playing) return; const v = this.pv = (this.pv || 0) + 1; await this.bangun(); if (this.ac.state !== 'running') { /* sesudah telepon atau pindah aplikasi, konteks lama kadang macet: ganti yang baru */ try { this.ac.close().catch(() => {}); } catch {} this.ac = null; await this.bangun(); }
+    if (this.playing || v !== this.pv) return; this.buf = buf; if (this.t > this.TL.total - .05) this.t = 0; this.playing = true; this.startAudio(); this.loop();
+  }
+  /* kalau browser belum mengizinkan suara, gambarnya tetap jalan dengan jam biasa dan suaranya menyusul */
+  jam() { return this.diam ? performance.now() / 1000 : this.ac.currentTime; }
+  startAudio() { this.diam = this.ac.state !== 'running'; this.t0 = this.jam() + .03; this.off = this.t; if (this.buf && !this.diam) { const s = this.node = this.ac.createBufferSource(); s.buffer = this.buf; s.connect(this.ac.destination); s.start(this.t0, this.off); } }
   stopAudio() { try { this.node && this.node.stop(); } catch {} this.node = null; }
-  swap(buf) { if (this.playing) { this.stopAudio(); this.buf = buf; this.startAudio(); } }
-  async loop() { while (this.playing) { this.t = Math.max(this.off, this.off + this.ac.currentTime - this.t0); if (this.t >= this.TL.total) { this.t = this.TL.total - .001; this.pause(); break; } await this.paint(false); this.onTime(this.t); await new Promise(requestAnimationFrame); } }
-  pause() { this.playing = false; this.stopAudio(); this.vids?.forEach(v => v.pause()); this.onTime(this.t); this.onPause && this.onPause(); setTimeout(() => this.playing || this.paint(), 0); }
+  swap(buf) { this.buf = buf; if (this.playing) { this.stopAudio(); this.startAudio(); } }
+  async loop() { while (this.playing) { this.t = Math.max(this.off, this.off + this.jam() - this.t0); if (this.t >= this.TL.total) { this.t = this.TL.total - .001; this.pause(); break; } await this.paint(false); this.onTime(this.t); await new Promise(requestAnimationFrame); } }
+  pause() { this.pv = (this.pv || 0) + 1; this.playing = false; this.stopAudio(); this.vids?.forEach(v => v.pause()); this.onTime(this.t); this.onPause && this.onPause(); setTimeout(() => this.playing || this.paint(), 0); }
   drop() { this.playing && this.pause(); this.vids?.forEach(v => v.remove()); this.vids = null; }
 }
 

@@ -2,7 +2,7 @@
    Dipakai sebagai template Motion, dan bahannya (busur, terowongan, kapsul) dipakai juga oleh efek, transisi, dan pembuka.
    Semuanya dihitung dari waktu, jadi pratinjau dan hasil ekspor sama. Koordinat memakai kanvas logis 1080 x 1920. */
 import { W, H, word, sprite, adv, fstr } from './engine.js';
-import { muat, potong } from './gaya.js'; import { TH, kunciFx, KUNCI } from './huruf.js'; import { kabur } from './editor.js'; import { hias, catatHias } from './hias.js';
+import { muat, potong } from './gaya.js'; import { TH, kunciFx, KUNCI } from './huruf.js'; import { kabur } from './editor.js'; import { hias, catatHias, jdl } from './hias.js';
 const PI2 = Math.PI * 2, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, pr = (t, a, b) => cl((t - a) / (b - a)), eo = (x, p = 3) => 1 - (1 - cl(x)) ** p, eio = x => { x = cl(x); return x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2; }, pecahan = x => x - Math.floor(x);
 const ak = (a, b = 0) => { const v = Math.sin(a * 91.7 + b * 47.3 + 3.1) * 43758.5453; return v - Math.floor(v); };
 const rr = (x, X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
@@ -92,5 +92,5 @@ export const MOTION = { name: 'Motion', note: 'Cincin, terowongan, kartu melayan
   kotakFor: C => TENGAH.has(C.jm = jenis(C.P, C.idx, C.A)) ? C.jm === 'penutup' && C.A ? kt(1180, 420, 90, 220, 'top') : kt(690, 540, 96, 240, 'mid') : kt(180, 380, 88, 210, 'mid'),
   gambar(x, A, C) { x.save(); const g = Math.sin(C.t * .9 + C.idx) * .012; x.translate(540, 960); x.transform(1, g, -g * .7, 1, 0, 0); x.scale(1.03, 1.03); x.translate(-540, -960); (ADEGAN[C.jm] || ADEGAN.terowongan)(x, C, palet(C.sc.lat || C.P.lat?.[C.sc.bg] || C.pal.accent)); x.restore(); if (TENGAH.has(C.jm)) C.hit.vis ||= { cx: 540, cy: 960, w: 900, h: 1200 }; C.foto = 1; },
   kosong(x, C) { MOTION.gambar(x, null, C); }, tulis,
-  depan(x, C) { const s = hias(C.P, 'a', C.idx, (C.P.title || '').slice(0, 40)); if (!s) return; x.font = fstr(['Inter Tight', 800], 30); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = 'rgba(255,255,255,.86)'; x.fillText(s, 540, 128, 860); catatHias(C.hit, x, 'a', s, 540, 128, 30, 'center', 860); }
+  depan(x, C) { const s = hias(C.P, 'a', C.idx, jdl(C.P, 40)); if (!s) return; x.font = fstr(['Inter Tight', 800], 30); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = 'rgba(255,255,255,.86)'; x.fillText(s, 540, 128, 860); catatHias(C.hit, x, 'a', s, 540, 128, 30, 'center', 860); }
 };

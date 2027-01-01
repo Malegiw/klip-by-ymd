@@ -1,6 +1,6 @@
 /* Tulisan hiasan template, seperti "ARSIP 001" atau "REC". Semuanya bisa diganti atau disembunyikan pemakai.
    Disimpan di P.lbl[template][kunci]: teks pengganti, atau false bila disembunyikan. Deretan # menjadi nomor adegan. */
-const J = 'judul klip';
+export const J = 'judul klip';
 export const HIAS = {
   motion: { a: ['Tengah atas', '', J] },
   rusuk: { a: ['Tengah atas', '', J] },
@@ -60,5 +60,7 @@ export const HIAS = {
   panggung: { a: ['Tengah atas', '', J] }
 };
 export function hias(P, k, i, bawaan = '') { const v = P.lbl?.[P.theme]?.[k]; return v === false ? '' : v || !bawaan ? String(v || HIAS[P.theme]?.[k]?.[1] || '').replace(/#+/g, m => String(i + 1).padStart(m.length, '0')) : bawaan; }
+/* judul klip untuk ditulis di layar: kalau terlalu panjang dipotong di batas kata, tidak di tengah kata */
+export function jdl(P, n = 40, ganti = '') { const t = (P.title || '').trim(); if (!t) return ganti; if (t.length <= n) return t; const k = t.slice(0, n + 1).replace(/\s+\S*$/, '').replace(/[\s,.:;&–-]+$/, ''); return k.length > n * .45 ? k : t.slice(0, n).trim(); }
 /* tempat tulisan di layar, supaya bisa diketuk di pratinjau */
 export function catatHias(hit, x, k, s, X, Y, sz, al, mw = 1e9) { if (!hit || !s) return; const w = Math.min(mw, x.measureText(s).width), x0 = al === 'right' ? X - w : al === 'center' ? X - w / 2 : X; (hit.lbl ||= []).push({ k, x: x0 - 16, y: Y - sz - 12, w: w + 32, h: sz * 1.3 + 24 }); }

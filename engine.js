@@ -1,6 +1,6 @@
 /* Klip by YMD: mesin gambar. Semua koordinat memakai kanvas logis 1080 x 1920. */
 import { EFEK, DEPAN, KELOMPOK, efekDepan, efekKilat, guncang, lembarTerbakar } from './efek.js';
-import { GAYA, OLAH, adeganGaya, polesGaya } from './gaya.js'; import { hias, catatHias } from './hias.js'; import { KUNCI, kunciFx, terangkah } from './huruf.js'; import { poles, transisi, campur, LAMA, setAksen } from './editor.js'; import { lamaBuka, gambarPembuka } from './pembuka.js'; import { MOTION } from './motion.js'; import { GAYA2 } from './gaya2.js'; import { GAYA3 } from './gaya3.js'; import { GAYA4, OLAH4 } from './gaya4.js'; import { OLAH3 } from './rasa.js'; import { TR3, NAMA_TR3, LAMA3, KEL_TR, PASANG3, DEPAN3, P3, NAMA_EF3, KEL_EF } from './gerak3.js'; import { TR4, NAMA_TR4, LAMA4, DEPAN4, P4, NAMA_EF4, AES4, AKS4 } from './gerak4.js'; import { R as TRF, P as PAKHIR, TRANSISI, PASANG } from './editor.js';
+import { GAYA, OLAH, adeganGaya, polesGaya } from './gaya.js'; import { hias, catatHias, jdl } from './hias.js'; import { KUNCI, kunciFx, terangkah } from './huruf.js'; import { poles, transisi, campur, LAMA, setAksen } from './editor.js'; import { lamaBuka, gambarPembuka } from './pembuka.js'; import { MOTION } from './motion.js'; import { GAYA2 } from './gaya2.js'; import { GAYA3 } from './gaya3.js'; import { GAYA4, OLAH4 } from './gaya4.js'; import { OLAH3 } from './rasa.js'; import { TR3, NAMA_TR3, LAMA3, KEL_TR, PASANG3, DEPAN3, P3, NAMA_EF3, KEL_EF } from './gerak3.js'; import { TR4, NAMA_TR4, LAMA4, DEPAN4, P4, NAMA_EF4, AES4, AKS4 } from './gerak4.js'; import { R as TRF, P as PAKHIR, TRANSISI, PASANG } from './editor.js';
 export const W = 1080, H = 1920, FPS = 30, TR = .27;
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 const pr = (t, a, b) => cl((t - a) / (b - a));
@@ -315,7 +315,7 @@ function footer(x, P, i, src, hit) {
 }
 function header(x, P, th, tid, bgk, pal, idx, l, hit) {
   const f = ['Inter Tight', 300]; const small = (s, px, py, al, sz = 27) => { x.font = fstr(tid === 'kliping' ? ['Geist Mono', 400] : tid === 'koran' ? ['Playfair Display', 400, 'italic'] : tid === 'biru' ? ['IBM Plex Sans Condensed', 300] : tid === 'panggung' ? ['Barlow', 300] : tid === 'poster' ? ['Rubik', 300] : ['Inter Tight', 300], sz); x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillStyle = pal.ink; x.globalAlpha = .86; x.fillText(s, px, py); }, hs = (k, d, px, py, al, sz = 27) => { const s = hias(P, k, idx, d); if (!s) return; small(s, px, py, al, sz); catatHias(hit, x, k, s, px, py, sz, al); };
-  x.save(); const ti = (P.title || '').slice(0, 40), pg = String(idx + 1);
+  x.save(); const ti = jdl(P, 40), pg = String(idx + 1);
   if (l !== 'penuh' && P.head !== false) {
     if (tid === 'biru') { x.strokeStyle = pal.ink; x.globalAlpha = .8; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72); hs('a', ti, 66, 96, 'left'); hs('b', '', W - 66, 96, 'right'); }
     else if (tid === 'koran') { x.fillStyle = pal.ink; x.fillRect(60, 128, 960, 6); x.fillRect(60, 140, 960, 2); hs('a', ti, 60, 112, 'left', 31); hs('b', '', 1020, 112, 'right', 31); }
