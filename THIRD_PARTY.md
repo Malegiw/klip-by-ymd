@@ -19,6 +19,15 @@ Kode Klip by YMD ditulis sendiri. File berikut berasal dari pihak lain dan ikut 
 | `enc.onnx`, `dec0.bin`, `dec1.bin`, `tokenizer.json`, file konfigurasi | [Whisper](https://github.com/openai/whisper) base, OpenAI, versi ONNX terkuantisasi dari Xenova/whisper-base | Apache-2.0 | decoder dipecah jadi dua file |
 | `seg.onnx` | [MediaPipe](https://github.com/google-ai-edge/mediapipe) Selfie Segmentation, Google | Apache-2.0 | dikonversi dari TFLite ke ONNX |
 
+## Narator bawaan (`narator/`)
+
+| File | Asal | Lisensi | Perubahan |
+| --- | --- | --- | --- |
+| `durasi.bin`, `teks0-1.bin`, `gerak0-2.bin`, `bunyi.bin`, `huruf.bin`, `suara.bin` | [Supertonic 3](https://github.com/supertone-inc/supertonic), Supertone Inc., versi ONNX int8 dari paket npm `@3sln/donki-lle-voice-multi` 0.1.1 | BigScience Open RAIL-M, dengan batasan pemakaian (`licenses/OpenRAIL-M-supertonic.txt`) | dipecah menjadi beberapa file, ditambah satu keluaran peta perhatian untuk waktu kata, dan tiga gaya suara dibuat dengan mencampur gaya bawaan model |
+| `contoh-film.mp3`, `contoh-cerita.mp3`, `contoh-misteri.mp3` | naskah sendiri, dibacakan narator di atas | suara buatan AI | |
+
+Batasan pemakaiannya berlaku untuk semua pemakai app ini, antara lain: tidak untuk menyamar sebagai orang lain tanpa izinnya, tidak untuk menyebarkan kabar bohong yang merugikan orang, dan hasilnya harus disebut buatan mesin saat disebarkan.
+
 ## Huruf (`font/`)
 
 Subset Latin dari Fontsource, tidak diubah. SIL Open Font License 1.1: Anton, Bagel Fat One, Barlow, Barlow Condensed, Big Shoulders Display, Bodoni Moda, Caprasimo, Caveat, Chango, Cormorant Garamond, Fredoka, Geist Mono, Gloock, IBM Plex Sans Condensed, Instrument Serif, Inter Tight, Italiana, Jost, Knewave, Mea Culpa, Montserrat, Newsreader, Pinyon Script, Pirata One, Playfair Display, Reenie Beanie, Rubik, Schibsted Grotesk, Sofia Sans Extra Condensed, Titan One, Unbounded, UnifrakturCook, VT323. Hak cipta tiap huruf tertulis di file `licenses/OFL-1.1-*.txt`. Apache License 2.0: Special Elite (`licenses/Apache-2.0-special-elite.txt`).

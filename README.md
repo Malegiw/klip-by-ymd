@@ -29,7 +29,8 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Tempo perpindahan**: cepat, sedang, atau santai, dengan jeda sesudah kalimat selesai.
 - **Animasi kertas**: stop motion, lipat, remas, sobek, atau bakar untuk seluruh klip, lengkap dengan suara gemerisiknya.
 - **Musik**: bawaan aplikasi, lagu sendiri (MP3, M4A, WAV), atau dibuat ElevenLabs mengikuti alur cerita. Volume musik, suara, dan efek diatur terpisah, dan musik mengecil sendiri saat ada suara.
-- **Narasi**: pasang file suara, atau buat langsung dari akun ElevenLabs. Suaranya bisa diulang untuk satu adegan saja atau untuk semua adegan. Kata di layar mengikuti waktu suaranya. Suara kloningan milikmu sendiri tampil paling atas dan langsung dipakai.
+- **Narator bawaan**: tiga suara pria berbahasa Indonesia (Narator film, Pencerita, Narator misteri) yang dibuat langsung di perangkat, tanpa kunci dan tanpa token. Diunduh sekali (145 MB), sesudah itu bisa dipakai tanpa internet. Angka, rupiah, tahun, dan singkatan dibaca wajar, tempo bicaranya bisa diatur, dan nama yang salah dibaca bisa diberi ejaan sendiri. Suaranya buatan AI, jadi sebutkan itu saat klipnya diunggah.
+- **Narasi lain**: pasang file suara, atau buat langsung dari akun ElevenLabs. Suaranya bisa diulang untuk satu adegan saja atau untuk semua adegan. Kata di layar mengikuti waktu suaranya. Kalau kredit ElevenLabs habis, naskahnya dibacakan narator bawaan.
 - **Transkripsi di perangkat**: suara dibaca Whisper di browser. File video tidak dikirim ke mana pun.
 - **Ekspor MP4**: 720×1280 atau 1080×1920, H.264 dan AAC.
 
@@ -44,7 +45,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 Yang berbeda di GitHub Pages:
 
 - **Momen dan gambar** selalu dipilih otomatis di perangkat. Kunci API Claude boleh dipasang bila ingin Claude yang memilih dan menggambar; itu dibayar terpisah dari langganan.
-- **ElevenLabs** memakai kunci API sendiri dengan izin Text to Speech, Voices (Read), dan Music Generation kalau mau dibuatkan musik. Kunci dipasang sekali di halaman depan, sesudah itu setiap Buat klip langsung bernarasi dan kata di layar mengikuti suaranya.
+- **ElevenLabs** tidak wajib. Kalau dipakai, memakai kunci API sendiri dengan izin Text to Speech, Voices (Read), dan Music Generation kalau mau dibuatkan musik. Kunci dipasang sekali di halaman depan, sesudah itu setiap Buat klip langsung bernarasi dan kata di layar mengikuti suaranya.
 - **Pexels** tidak wajib. Kunci gratisnya dari https://www.pexels.com/api/ dipasang di jendela kunci, lalu app punya lebih banyak rekaman untuk dipilih.
 - Lagu yang dipasang sendiri tetap di perangkat itu dan tidak diunggah ke mana pun. Pakai lagu yang memang boleh dipakai.
 - Foto diambil dari commons.wikimedia.org. Yang dikirim hanya nomor halaman fotonya, atau nama tokoh yang disebut naskah. Bisa dimatikan dengan Pakai ilustrasi. Lisensi foto tidak mencakup hak atas tokoh atau merek di dalamnya.
@@ -58,6 +59,8 @@ Video YouTube tidak bisa diambil langsung dari link, karena YouTube tidak mengiz
 index.html, app.js            tampilan, studio dan editor
 engine.js, konsol.js          gambar klip, tema, gerak, dan lini masa
 ai.js, kunci.js               pemilih momen (otomatis dan Claude), kunci API dan ElevenLabs
+bicara.js, bicara-worker.js   narator bawaan: pelafalan, potongan kalimat, model suara, polesan
+narator/                      berkas model suara dan rekaman contohnya
 cerita.js, foto.js, pexels.js mencocokkan cerita, lalu mencari foto dan video
 pilihan.js                    foto dan video pilihan menurut kata
 gaya*.js, hias.js, huruf.js   template, tulisan hiasannya, dan gaya kata kunci

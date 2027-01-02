@@ -6,8 +6,8 @@ const SR = 48000;
 
 /* ---------- pekerja ML ---------- */
 export class ML {
-  constructor() { this.n = 0; this.p = new Map(); }
-  start() { if (this.w) return; this.w = new Worker(new URL('ml-worker.js', import.meta.url), { type: 'module' }); this.w.onmessage = e => { const m = e.data; if (m.id) { const h = this.p.get(m.id); this.p.delete(m.id); h && (m.err ? h[1](new Error(m.err)) : h[0](m.ok)); } else this.on && this.on(m); }; this.w.onerror = e => { for (const h of this.p.values()) h[1](new Error(e.message || 'Pekerja berhenti')); this.p.clear(); this.w = null; }; }
+  constructor(url = 'ml-worker.js') { this.url = url; this.n = 0; this.p = new Map(); }
+  start() { if (this.w) return; this.w = new Worker(new URL(this.url, import.meta.url), { type: 'module' }); this.w.onmessage = e => { const m = e.data; if (m.id) { const h = this.p.get(m.id); this.p.delete(m.id); h && (m.err ? h[1](new Error(m.err)) : h[0](m.ok)); } else this.on && this.on(m); }; this.w.onerror = e => { for (const h of this.p.values()) h[1](new Error(e.message || 'Pekerja berhenti')); this.p.clear(); this.w = null; }; }
   call(type, data, tr = []) { this.start(); const id = ++this.n; return new Promise((a, b) => { this.p.set(id, [a, b]); this.w.postMessage({ id, type, data }, tr); }); }
   stop() { this.w && this.w.terminate(); this.w = null; for (const h of this.p.values()) h[1](Object.assign(new Error('dibatalkan'), { cancelled: true })); this.p.clear(); }
 }
