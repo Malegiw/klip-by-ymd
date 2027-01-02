@@ -32,6 +32,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Narator bawaan**: tiga suara pria berbahasa Indonesia (Narator film, Pencerita, Narator misteri) yang dibuat langsung di perangkat, tanpa kunci dan tanpa token. Diunduh sekali (145 MB), sesudah itu bisa dipakai tanpa internet. Angka, rupiah, tahun, dan singkatan dibaca wajar, tempo bicaranya bisa diatur, dan nama yang salah dibaca bisa diberi ejaan sendiri. Suaranya buatan AI, jadi sebutkan itu saat klipnya diunggah.
 - **Narator VoxCPM2**: untuk Mac dengan chip Apple. Dipasang sekali lewat satu perintah Terminal, lalu app memakainya dari Chrome. Gratis, tanpa batas token, dan naskahnya tidak keluar dari Mac. Ada tiga suara pria, versi lain sekali ketuk, dan suara baru bisa dirancang dari tulisan.
 - **Narasi lain**: pasang file suara, atau buat langsung dari akun ElevenLabs. Suaranya bisa diulang untuk satu adegan saja atau untuk semua adegan. Kata di layar mengikuti waktu suaranya. Kalau kredit ElevenLabs habis, naskahnya dibacakan narator bawaan.
+- **Caption Inggris**: satu kalimat penuh yang muncul kata demi kata mengikuti suaranya, supaya penonton luar negeri ikut paham. Letaknya dicari sendiri di ruang kosong tiap adegan sehingga tidak menutupi tulisan Indonesia, dan di template Foto instan ditulis di tepi putih fotonya. Terjemahannya dibuat otomatis dan bisa dikoreksi di Teks > Caption.
 - **Transkripsi di perangkat**: suara dibaca Whisper di browser. File video tidak dikirim ke mana pun.
 - **Ekspor MP4**: 720×1280 atau 1080×1920, H.264 dan AAC.
 
@@ -54,6 +55,7 @@ Yang berbeda di GitHub Pages:
 
   Untuk menghapusnya: perintah yang sama dengan akhiran `| bash -s hapus`. Servernya hanya mendengarkan 127.0.0.1 dan hanya melayani halaman app ini. Safari memblokir sambungan dari halaman https ke 127.0.0.1, jadi pakai Chrome.
 - **ElevenLabs** tidak wajib. Kalau dipakai, memakai kunci API sendiri dengan izin Text to Speech, Voices (Read), dan Music Generation kalau mau dibuatkan musik. Kunci dipasang sekali di halaman depan, sesudah itu setiap Buat klip langsung bernarasi dan kata di layar mengikuti suaranya.
+- **Caption Inggris** diterjemahkan oleh penerjemah bawaan Chrome atau Edge di laptop: gratis, di perangkat, diunduh sekali. Safari serta browser di iPhone dan iPad belum punya penerjemah itu, jadi di sana captionnya ditulis sendiri, atau diterjemahkan Claude kalau kunci API Claude terpasang.
 - **Pexels** tidak wajib. Kunci gratisnya dari https://www.pexels.com/api/ dipasang di jendela kunci, lalu app punya lebih banyak rekaman untuk dipilih.
 - Lagu yang dipasang sendiri tetap di perangkat itu dan tidak diunggah ke mana pun. Pakai lagu yang memang boleh dipakai.
 - Foto diambil dari commons.wikimedia.org. Yang dikirim hanya nomor halaman fotonya, atau nama tokoh yang disebut naskah. Bisa dimatikan dengan Pakai ilustrasi. Lisensi foto tidak mencakup hak atas tokoh atau merek di dalamnya.
@@ -67,6 +69,7 @@ Video YouTube tidak bisa diambil langsung dari link, karena YouTube tidak mengiz
 index.html, app.js            tampilan, studio dan editor
 engine.js, konsol.js          gambar klip, tema, gerak, dan lini masa
 ai.js, kunci.js               pemilih momen (otomatis dan Claude), kunci API dan ElevenLabs
+caption.js, terjemah.js       caption Inggris: waktu kata, tempat kosong, penerjemah
 bicara.js, bicara-worker.js   narator bawaan: pelafalan, potongan kalimat, model suara, polesan
 narator/                      berkas model suara dan rekaman contohnya
 vox.js, voxcpm2/              sambungan ke VoxCPM2 di Mac pemakai, pemasang, dan servernya

@@ -1,6 +1,6 @@
 /* Klip by YMD: mesin gambar. Semua koordinat memakai kanvas logis 1080 x 1920. */
 import { EFEK, DEPAN, KELOMPOK, efekDepan, efekKilat, guncang, lembarTerbakar } from './efek.js';
-import { GAYA, OLAH, adeganGaya, polesGaya } from './gaya.js'; import { hias, catatHias, jdl } from './hias.js'; import { KUNCI, kunciFx, terangkah } from './huruf.js'; import { poles, transisi, campur, LAMA, setAksen } from './editor.js'; import { lamaBuka, gambarPembuka } from './pembuka.js'; import { MOTION } from './motion.js'; import { GAYA2 } from './gaya2.js'; import { GAYA3 } from './gaya3.js'; import { GAYA4, OLAH4 } from './gaya4.js'; import { OLAH3 } from './rasa.js'; import { TR3, NAMA_TR3, LAMA3, KEL_TR, PASANG3, DEPAN3, P3, NAMA_EF3, KEL_EF } from './gerak3.js'; import { TR4, NAMA_TR4, LAMA4, DEPAN4, P4, NAMA_EF4, AES4, AKS4 } from './gerak4.js'; import { R as TRF, P as PAKHIR, TRANSISI, PASANG } from './editor.js';
+import { GAYA, OLAH, adeganGaya, polesGaya } from './gaya.js'; import { hias, catatHias, jdl } from './hias.js'; import { KUNCI, kunciFx, terangkah } from './huruf.js'; import { poles, transisi, campur, LAMA, setAksen } from './editor.js'; import { lamaBuka, gambarPembuka } from './pembuka.js'; import { gambarCaption } from './caption.js'; import { MOTION } from './motion.js'; import { GAYA2 } from './gaya2.js'; import { GAYA3 } from './gaya3.js'; import { GAYA4, OLAH4 } from './gaya4.js'; import { OLAH3 } from './rasa.js'; import { TR3, NAMA_TR3, LAMA3, KEL_TR, PASANG3, DEPAN3, P3, NAMA_EF3, KEL_EF } from './gerak3.js'; import { TR4, NAMA_TR4, LAMA4, DEPAN4, P4, NAMA_EF4, AES4, AKS4 } from './gerak4.js'; import { R as TRF, P as PAKHIR, TRANSISI, PASANG } from './editor.js';
 export const W = 1080, H = 1920, FPS = 30, TR = .27;
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 const pr = (t, a, b) => cl((t - a) / (b - a));
@@ -285,7 +285,7 @@ export function drawScene(x, P, idx, t, src, arts, o = {}) {
   if (ef) efekDepan(x, ef, t, tk, { cy: hit.vis?.cy, w: hit.vis?.w, h: hit.vis?.h, i: idx, gelap: bgk !== 'terang', tinta: pal.ink, aksen: pal.accent });
   // teks
   hit.txt = { cx: 540, cy: (L.top + L.bot) / 2, w: box.w, h: L.bot - L.top }; hit.kw = null; x.save(); mv(sc.tm, 540, hit.txt.cy);
-  const isH = sc.fx === 'tumpuk';
+  hit.L = L; const isH = sc.fx === 'tumpuk';
   for (const it0 of L.items) {
     const it = K ? { ...it0, x: it0.x + gt(it0.i + 20, it0.key ? 4 : 2), y: it0.y + gt(it0.i + 60, it0.key ? 4 : 2) } : it0, o0 = on(it.i); if (t < o0) continue; const p = pr(t, o0, o0 + (it.key ? KD : .18)), q = it.key ? ez(p) : eo(p), bq = Math.max(0, 1 - q);
     if (!it.key) { word(x, it.t, th.small, it.s, th.trackS, pal.ink, it.x, it.y + 10 * (1 - q), .15 + .85 * q, q > .98 ? 0 : (1 - q) * it.s * .09 | 0); continue; }
@@ -349,6 +349,7 @@ export class Renderer {
     if (lt < 0) { this.sv = -1; this.hit = {}; gambarPembuka(x, P, t, arts, y => { drawScene(y, P, 0, 0, null, arts, { hit: {}, t0: TL[0].t0, d: TL[0].d }); footer(y, P, 0, null, {}); }); return; }
     const nT = P.trans === 'campur' ? campur(i, [...String(P.id || '')].reduce((a, c) => a + c.charCodeAt(0), 0)) : P.trans || '', K = P.kertas && KERTAS[P.kertas] ? P.kertas : '', bakar = K === 'bakar' || nT === 'bakar' || ['api', 'ledak'].includes(P.scenes[i - 1]?.efek), namaT = nT || (K && K !== 'stop' ? '' : trTema(P, i)), TRk = Math.min(TL[i].d * .6, (bakar ? .75 : K && K !== 'stop' && !nT ? .5 : TR * (LAMA[namaT] || (['lipat', 'remas', 'sobek'].includes(namaT) ? 1.85 : 1))) * (bakar ? 1 : TL.tr || 1)), st = Math.floor(lt * KFPS + .001), sc = P.scenes[i], ef = EFEK[sc.efek] ? sc.efek : '', kk = cl(sc.key?.[0] ?? sc.words.length - 1, 0, sc.words.length - 1), tk = Math.max(0, sc.words[kk].a - sc.a - .04), tb = Math.max(.15, Math.min(tk + .5, TL[i].d - .8)), l0 = K && !still ? Math.min(TL[i].d - .001, (st + .5) / KFPS) : lt, lq = ef === 'beku' ? Math.min(l0, tb) : l0;
     drawScene(x, P, i, lq, src, arts, { hit: this.hit = {}, t0: TL[i].t0, d: TL[i].d });
+    if (P.cap?.on) gambarCaption(x, P, i, lq, src, arts, this.hit, TL);
     footer(x, P, i, src, this.hit); // sebelum transisi, supaya ikut lembarnya dan tidak tampak dobel
     if (ef) poles(ef, x, this.c.width, this.c.height, { t: l0, tk, tb, d: TL[i].d, i, g: TL[i].t0 + lt, cx: (this.hit.vis?.cx || 540) / W, cy: Math.min(.68, (this.hit.vis?.cy || 1050) / H) }); if (THEMES[P.theme].poles) polesGaya(THEMES[P.theme].poles, x, this.c.width, this.c.height, TL[i].t0 + lt);
     if (K) { x.save(); x.globalCompositeOperation = 'soft-light'; x.globalAlpha = K === 'remas' ? .62 : .34; const kc = kusut()[K === 'remas' ? Math.floor((TL[i].t0 + lq) * 4) % 3 : i % 3], fx = i % 2 ? -1 : 1; x.translate(540, 960); x.scale(fx, 1); x.imageSmoothingQuality = 'high'; x.drawImage(kc, -540, -960, W, H); x.restore(); }
