@@ -30,6 +30,7 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 - **Animasi kertas**: stop motion, lipat, remas, sobek, atau bakar untuk seluruh klip, lengkap dengan suara gemerisiknya.
 - **Musik**: bawaan aplikasi, lagu sendiri (MP3, M4A, WAV), atau dibuat ElevenLabs mengikuti alur cerita. Volume musik, suara, dan efek diatur terpisah, dan musik mengecil sendiri saat ada suara.
 - **Narator bawaan**: tiga suara pria berbahasa Indonesia (Narator film, Pencerita, Narator misteri) yang dibuat langsung di perangkat, tanpa kunci dan tanpa token. Diunduh sekali (145 MB), sesudah itu bisa dipakai tanpa internet. Angka, rupiah, tahun, dan singkatan dibaca wajar, tempo bicaranya bisa diatur, dan nama yang salah dibaca bisa diberi ejaan sendiri. Suaranya buatan AI, jadi sebutkan itu saat klipnya diunggah.
+- **Narator VoxCPM2**: untuk Mac dengan chip Apple. Dipasang sekali lewat satu perintah Terminal, lalu app memakainya dari Chrome. Gratis, tanpa batas token, dan naskahnya tidak keluar dari Mac. Ada tiga suara pria, versi lain sekali ketuk, dan suara baru bisa dirancang dari tulisan.
 - **Narasi lain**: pasang file suara, atau buat langsung dari akun ElevenLabs. Suaranya bisa diulang untuk satu adegan saja atau untuk semua adegan. Kata di layar mengikuti waktu suaranya. Kalau kredit ElevenLabs habis, naskahnya dibacakan narator bawaan.
 - **Transkripsi di perangkat**: suara dibaca Whisper di browser. File video tidak dikirim ke mana pun.
 - **Ekspor MP4**: 720×1280 atau 1080×1920, H.264 dan AAC.
@@ -45,6 +46,13 @@ Studio kecil untuk membuat klip vertikal 9:16 dari sebuah video. Tempel transkri
 Yang berbeda di GitHub Pages:
 
 - **Momen dan gambar** selalu dipilih otomatis di perangkat. Kunci API Claude boleh dipasang bila ingin Claude yang memilih dan menggambar; itu dibayar terpisah dari langganan.
+- **VoxCPM2** dipasang di Mac (chip Apple, macOS 14 ke atas, ruang 7 GB) dengan perintah ini, lalu tekan Pakai VoxCPM2 di Mac ini, Sambungkan:
+
+  ```sh
+  curl -fsSL https://malegiw.github.io/klip-by-ymd/voxcpm2/pasang.sh | bash
+  ```
+
+  Untuk menghapusnya: perintah yang sama dengan akhiran `| bash -s hapus`. Servernya hanya mendengarkan 127.0.0.1 dan hanya melayani halaman app ini. Safari memblokir sambungan dari halaman https ke 127.0.0.1, jadi pakai Chrome.
 - **ElevenLabs** tidak wajib. Kalau dipakai, memakai kunci API sendiri dengan izin Text to Speech, Voices (Read), dan Music Generation kalau mau dibuatkan musik. Kunci dipasang sekali di halaman depan, sesudah itu setiap Buat klip langsung bernarasi dan kata di layar mengikuti suaranya.
 - **Pexels** tidak wajib. Kunci gratisnya dari https://www.pexels.com/api/ dipasang di jendela kunci, lalu app punya lebih banyak rekaman untuk dipilih.
 - Lagu yang dipasang sendiri tetap di perangkat itu dan tidak diunggah ke mana pun. Pakai lagu yang memang boleh dipakai.
@@ -61,6 +69,7 @@ engine.js, konsol.js          gambar klip, tema, gerak, dan lini masa
 ai.js, kunci.js               pemilih momen (otomatis dan Claude), kunci API dan ElevenLabs
 bicara.js, bicara-worker.js   narator bawaan: pelafalan, potongan kalimat, model suara, polesan
 narator/                      berkas model suara dan rekaman contohnya
+vox.js, voxcpm2/              sambungan ke VoxCPM2 di Mac pemakai, pemasang, dan servernya
 cerita.js, foto.js, pexels.js mencocokkan cerita, lalu mencari foto dan video
 pilihan.js                    foto dan video pilihan menurut kata
 gaya*.js, hias.js, huruf.js   template, tulisan hiasannya, dan gaya kata kunci

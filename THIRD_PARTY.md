@@ -28,6 +28,10 @@ Kode Klip by YMD ditulis sendiri. File berikut berasal dari pihak lain dan ikut 
 
 Batasan pemakaiannya berlaku untuk semua pemakai app ini, antara lain: tidak untuk menyamar sebagai orang lain tanpa izinnya, tidak untuk menyebarkan kabar bohong yang merugikan orang, dan hasilnya harus disebut buatan mesin saat disebarkan.
 
+## Narator VoxCPM2 (`voxcpm2/`)
+
+Pemasang dan servernya ditulis sendiri. Yang diunduh ke Mac pemakai saat dipasang, tidak disimpan di repo ini: [VoxCPM2](https://github.com/OpenBMB/VoxCPM) (OpenBMB, Apache-2.0, versi MLX dari `mlx-community`), [mlx-audio](https://github.com/Blaizzy/mlx-audio) dan [MLX](https://github.com/ml-explore/mlx) (MIT), serta [uv](https://github.com/astral-sh/uv) (MIT atau Apache-2.0).
+
 ## Huruf (`font/`)
 
 Subset Latin dari Fontsource, tidak diubah. SIL Open Font License 1.1: Anton, Bagel Fat One, Barlow, Barlow Condensed, Big Shoulders Display, Bodoni Moda, Caprasimo, Caveat, Chango, Cormorant Garamond, Fredoka, Geist Mono, Gloock, IBM Plex Sans Condensed, Instrument Serif, Inter Tight, Italiana, Jost, Knewave, Mea Culpa, Montserrat, Newsreader, Pinyon Script, Pirata One, Playfair Display, Reenie Beanie, Rubik, Schibsted Grotesk, Sofia Sans Extra Condensed, Titan One, Unbounded, UnifrakturCook, VT323. Hak cipta tiap huruf tertulis di file `licenses/OFL-1.1-*.txt`. Apache License 2.0: Special Elite (`licenses/Apache-2.0-special-elite.txt`).

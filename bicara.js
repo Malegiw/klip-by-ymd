@@ -35,7 +35,7 @@ const tahun = (s, prev) => /^1[1-9]\d\d$/.test(s) && TAHUN.test(prev) && !/^1\d0
 export function bacaKamus(t) { const K = {}; for (const b of String(t || '').split('\n')) { const i = b.indexOf('='); if (i < 1) continue; const a = b.slice(0, i).trim().toLowerCase(), c = b.slice(i + 1).trim(); if (a && c) K[a] = c.slice(0, 80); } return K; }
 
 /* satu kata di layar menjadi kata yang diucapkan. Hasil kosong berarti tidak dibunyikan sendiri */
-export function lafal(W, kamus = {}) {
+export function lafal(W, kamus = {}, nama = true) {
   const inti = W.map(w => w.normalize('NFC').replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\u2010\u2011]/g, '-').match(/^([^\p{L}\p{N}$€£¥#@&+%=-]*)(.*?)([^\p{L}\p{N}%$°²³]*)$/u) || [w, '', w, '']), kata = inti.map(m => m[2]), kapital = W.filter(w => /\p{Lu}{2}/u.test(w) && !/\p{Ll}/u.test(w)).length > Math.max(3, W.length * .4), out = [], frasa = Object.keys(kamus).filter(k => /\s/.test(k)).map(k => [k.split(/\s+/), kamus[k]]).sort((a, b) => b[0].length - a[0].length);
   let uang = '', lewat = 0, tunda = '';
   for (let i = 0; i < W.length; i++) {
@@ -47,7 +47,7 @@ export function lafal(W, kamus = {}) {
     else if (UANG[lo] && /^[\d.,]+/.test(next)) { uang = UANG[lo]; out.push(''); continue; }
     else if (/^(&|\+|=|%|-)$/.test(c)) s = { '&': 'dan', '+': 'plus', '=': 'sama dengan', '%': 'persen', '-': '' }[c];
     else if (/\d/.test(c)) { s = berangka(c, prev, next); const u = BESAR.test(next) && lo.match(/^(rp|idr|us\$|usd|\$|€|£|¥)/); if (u) { out.push(s); tunda = UANG[u[1]]; continue; } } else if (!kapital && ROMAWI[lo] && c === c.toUpperCase()) s = terbilang(ROMAWI[lo]);
-    else if (NAMA[lo]) s = NAMA[lo]; else if (SINGKAT[lo] && !(TITIK.has(lo) && !blk.startsWith('.') && !(lo === 'no' && /^\d/.test(next))) && !(c === c.toUpperCase() && c.length > 1 && !kapital)) { s = SINGKAT[lo]; if (lo === 'dr' && /^\p{Lu}/u.test(c) && blk.startsWith('.')) s = 'dokter'; if (blk.startsWith('.') && /^(dr|no|mr|mrs|ms|jl|st|jr|prof|vs|ft|feat|ep|eps|hlm)$/.test(lo)) { out.push(s + (lo === 'jr' && !next ? '.' : '')); continue; } }
+    else if (nama && NAMA[lo]) s = NAMA[lo]; else if (SINGKAT[lo] && !(TITIK.has(lo) && !blk.startsWith('.') && !(lo === 'no' && /^\d/.test(next))) && !(c === c.toUpperCase() && c.length > 1 && !kapital)) { s = SINGKAT[lo]; if (lo === 'dr' && /^\p{Lu}/u.test(c) && blk.startsWith('.')) s = 'dokter'; if (blk.startsWith('.') && /^(dr|no|mr|mrs|ms|jl|st|jr|prof|vs|ft|feat|ep|eps|hlm)$/.test(lo)) { out.push(s + (lo === 'jr' && !next ? '.' : '')); continue; } }
     else if (/^[\p{Lu}]{2,5}$/u.test(c) && !kapital && (KAPITAL[lo] || !/[AEIOU]/.test(c))) s = KAPITAL[lo] || eja(c);
     else if (SATUAN[lo] && /\d$/.test(prev) && lo.length < 4) s = SATUAN[lo]; else if (/^km\/jam$/i.test(c)) s = 'kilometer per jam';
     else s = biasa(c, kapital);
@@ -111,21 +111,24 @@ export async function narasiBawaan(W, id, { tempo = 1, kamus = {}, kabar = () =>
 /* bacaan yang kacau (ada kata terlewat) terlihat dari kata yang kebagian waktu terlalu singkat; diulang dengan benih lain */
 async function baca(w, teks, N, benih, tempo) {
   let best = null; for (let c = 0; c < 3; c++) { const r = await w.call('bicara', { teks, suara: N.suara, benih: benih + c * 104729, langkah: 8, tempo: N.tempo * tempo }), cacat = periksa(r, teks); if (!best || cacat < best.cacat) best = { ...r, cacat }; if (cacat < .5) break; }
-  /* hening di depan dan belakang dibuang, jedanya nanti diatur sendiri */
-  const p = best.pcm, sr = best.sr, h = sr / 100 | 0, n = p.length / h | 0, E = new Float32Array(n); let mx = 0; for (let i = 0; i < n; i++) { let s = 0; for (let j = i * h; j < (i + 1) * h; j++) s += p[j] * p[j]; E[i] = Math.sqrt(s / h); mx = Math.max(mx, E[i]); } const amb = mx * .012; let a = 0, b = n - 1; while (a < n && E[a] < amb) a++; while (b > a && E[b] < amb) b--;
-  const a0 = Math.max(0, a * h - sr * .05), b0 = Math.min(p.length, (b + 1) * h + sr * .09); return { ...best, pcm: p.subarray(a0 | 0, b0 | 0), a0: a0 / sr };
+  return { ...best, ...pangkas(best.pcm, best.sr) };
+}
+/* hening di depan dan belakang dibuang, jedanya nanti diatur sendiri */
+export function pangkas(p, sr) {
+  const h = sr / 100 | 0, n = p.length / h | 0, E = new Float32Array(n); let mx = 0; for (let i = 0; i < n; i++) { let s = 0; for (let j = i * h; j < (i + 1) * h; j++) s += p[j] * p[j]; E[i] = Math.sqrt(s / h); mx = Math.max(mx, E[i]); } const amb = mx * .012; let a = 0, b = n - 1; while (a < n && E[a] < amb) a++; while (b > a && E[b] < amb) b--;
+  const a0 = Math.max(0, a * h - sr * .05), b0 = Math.min(p.length, (b + 1) * h + sr * .09); return { pcm: p.subarray(a0 | 0, b0 | 0), a0: a0 / sr };
 }
 export function periksa(r, teks) { let cacat = 0; for (const m of teks.matchAll(/[\p{L}\p{N}\p{M}'-]+/gu)) { const d = r.awal[m.index + m[0].length] - r.awal[m.index], n = m[0].length; if (n > 3 && d < n * .022) cacat += 1; } const d = r.pcm.length / r.sr; if (d / teks.length < .035) cacat += 2; return cacat; }
 /* jeda antarpotongan mengikuti tanda bacanya */
-function sambung(H, K) { const sr = H[0].sr, J = K.map((k, i) => i === K.length - 1 ? .25 : /\.\.\.$/.test(k.teks) ? .62 : /\?$/.test(k.teks) ? .5 : /[.!]$/.test(k.teks) ? .42 : .16), awal = []; let n = Math.round(.12 * sr); H.forEach((h, i) => { awal.push(n / sr); n += h.pcm.length + Math.round(J[i] * sr); }); const pcm = new Float32Array(n), f = Math.round(.008 * sr); H.forEach((h, i) => { const o = Math.round(awal[i] * sr), p = h.pcm, m = p.length; for (let j = 0; j < m; j++) pcm[o + j] = p[j] * Math.min(1, (j + 1) / f, (m - j) / f); }); return { pcm, sr, awal }; }
+export function sambung(H, K) { const sr = H[0].sr, J = K.map((k, i) => i === K.length - 1 ? .25 : /\.\.\.$/.test(k.teks) ? .62 : /\?$/.test(k.teks) ? .5 : /[.!]$/.test(k.teks) ? .42 : .16), awal = []; let n = Math.round(.12 * sr); H.forEach((h, i) => { awal.push(n / sr); n += h.pcm.length + Math.round(J[i] * sr); }); const pcm = new Float32Array(n), f = Math.round(.008 * sr); H.forEach((h, i) => { const o = Math.round(awal[i] * sr), p = h.pcm, m = p.length; for (let j = 0; j < m; j++) pcm[o + j] = p[j] * Math.min(1, (j + 1) / f, (m - j) / f); }); return { pcm, sr, awal }; }
 /* warna suara film: dengung bawah dibuang, dada dihangatkan, kejelasan diangkat, lalu dinamikanya dirapatkan */
-async function poles(pcm, sr) {
+export async function poles(pcm, sr, kuat = 1) {
   const c = new OfflineAudioContext(1, pcm.length, sr), b = c.createBuffer(1, pcm.length, sr), s = c.createBufferSource(); b.copyToChannel(pcm, 0); s.buffer = b; let x = s; const f = (type, frequency, gain, Q = .8) => { const q = c.createBiquadFilter(); q.type = type; q.frequency.value = frequency; q.gain.value = gain; q.Q.value = Q; x.connect(q); x = q; };
-  f('highpass', 62, 0, .7); f('lowshelf', 150, 2.6); f('peaking', 380, -2.2, 1); f('peaking', 3100, 2.4, .9); f('highshelf', 8500, 1.4);
+  f('highpass', 62, 0, .7); f('lowshelf', 150, 2.6 * kuat); f('peaking', 380, -2.2 * kuat, 1); f('peaking', 3100, 2.4 * kuat, .9); f('highshelf', 8500, 1.4 * kuat);
   const k = c.createDynamicsCompressor(); k.threshold.value = -23; k.ratio.value = 2.6; k.knee.value = 12; k.attack.value = .006; k.release.value = .14; x.connect(k); k.connect(c.destination); s.start(); const o = (await c.startRendering()).getChannelData(0);
   /* kerasnya disamakan: rata-rata bagian bersuara -16 dB, puncak dilunakkan di -1,2 dB */
   const h = sr / 50 | 0, R = []; for (let i = 0; i + h < o.length; i += h) { let q = 0; for (let j = i; j < i + h; j++) q += o[j] * o[j]; R.push(q / h); } const mx = Math.max(...R), A = R.filter(v => v > mx * .003), rms = Math.sqrt(A.reduce((p, q) => p + q, 0) / Math.max(1, A.length)), g = Math.min(12, .16 / Math.max(1e-4, rms)), T = .7, M = .87; for (let i = 0; i < o.length; i++) { const v = o[i] * g, a = Math.abs(v); o[i] = a <= T ? v : Math.sign(v) * (T + (M - T) * Math.tanh((a - T) / (M - T))); } return o;
 }
 /* kata tanpa bunyi menempel ke tetangganya, dan waktunya selalu maju */
 function rapikan(W, T) { for (let i = 0; i < W.length; i++) { const n = W.slice(i + 1).find(w => w.a !== null), p = W[i - 1]; if (W[i].a === null) { W[i].a = p ? p.b : n ? Math.max(0, n.a - .1) : 0; W[i].z = W[i].a + .08; } if (p && W[i].a < p.a + .03) W[i].a = p.a + .03; const q = W[i + 1]; let b = Math.max(W[i].a + .06, W[i].z); if (q && q.a !== null) b = Math.min(b, Math.max(W[i].a + .04, q.a)); W[i].b = Math.min(T, b); delete W[i].z; } }
-function wav(p, sr, nama) { const b = new DataView(new ArrayBuffer(44 + p.length * 2)), t = (o, s) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); }; t(0, 'RIFF'); b.setUint32(4, 36 + p.length * 2, true); t(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); t(36, 'data'); b.setUint32(40, p.length * 2, true); for (let i = 0; i < p.length; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, p[i])) * 32767, true); return new File([b.buffer], nama, { type: 'audio/wav' }); }
+export function wav(p, sr, nama) { const b = new DataView(new ArrayBuffer(44 + p.length * 2)), t = (o, s) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); }; t(0, 'RIFF'); b.setUint32(4, 36 + p.length * 2, true); t(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); t(36, 'data'); b.setUint32(40, p.length * 2, true); for (let i = 0; i < p.length; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, p[i])) * 32767, true); return new File([b.buffer], nama, { type: 'audio/wav' }); }
